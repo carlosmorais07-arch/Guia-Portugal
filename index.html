@@ -259,6 +259,15 @@
         geminiWs.onmessage = async function (event) {
           const rawText = event.data instanceof Blob ? await event.data.text() : event.data;
           const msg = JSON.parse(rawText), sc = msg.serverContent;
+                    if (msg.setupComplete) {
+            geminiWs.send(JSON.stringify({
+              clientContent: {
+                turns: [{ role: "user", parts: [{ text: "Olá Lukas! Cumprimenta-me de forma simpática e breve e diz que estás pronto para ajudar ou ler qualquer documento pela câmara." }] }],
+                turnComplete: true
+              }
+            }));
+          }
+
           if (!sc) return;
                     if (sc.interrupted && simliClient) { try { simliClient.ClearBuffer(); } catch (e) {} textoLegendaAtual = ""; }
           if (sc.turnComplete) textoLegendaAtual = "";
