@@ -172,4 +172,154 @@
       await sb.auth.signOut();
     };
 
-    function arrayBufferToBase64(buffer) {
+      function arrayBufferToBase64(buffer) {
+      let binary = "", bytes = new Uint8Array(buffer);
+      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    function base64ToInt16Array(base64) {
+      const binary = atob(base64), bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new Int16Array(bytes.buffer);
+    }
+
+    function downsample24to16(int16Data) {
+      const ratio = 24000 / 16000;
+      const newLen = Math.floor(int16Data.length / ratio);
+      const out = new Int16Array(newLen);
+      for (let i = 0; i < newLen; i++) out[i] = int16Data[Math.floor(i * ratio)];
+      return out;
+    }
+
+    window.iniciarChamada = async function () {
+      if (!sessaoAtual) return;
+      const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), status = document.getElementById("status-text");
+      btnStart.disabled = true;
+      status.innerText = "A verificar saldo e a ligar ao Lukas...";
+
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+
+        const res = await fetch("/api/sessao", { method: "POST", headers: { "Authorization": "Bearer " + sessaoAtual.access_token } });
+        const dados = await res.json();
+        if (!res.ok) throw new Error(dados.error || "Erro ao iniciar sessão.");
+
+        const simliCdnUrl = "https://" + "cdn." + "jsdelivr.net/npm/simli-client@3.2.0/+esm";
+        const mod = await import(simliCdnUrl);
+        simliClient = new mod.SimliClient(dados.simli_token, document.getElementById("simli-video"), document.getElementById("simli-audio"), null);
+        await simliClient.start();
+
+        const wsHost = "generativelanguage." + "googleapis.com";
+        const wsPath = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + dados.gemini_key;
+        geminiWs = new WebSocket("wss://" + wsHost + wsPath);
+
+        geminiWs.onopen = function () {
+          geminiWs.send(JSON.stringify({
+            setup: {
+              model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
+              },
+              systemInstruction: {
+                parts: [{ text: "És o Lukas, um amigo e consultor português versátil, culto e bem informado sobre todas as matérias em Portugal. Fala sempre em português de Portugal natural, claro, empático e conciso." }]
+              }
+            }
+          }));
+
+          audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+          const source = audioContext.createMediaStreamSource(localStream);
+          processor = audioContext.createScriptProcessor(4096, 1, 1);
+          processor.onaudioprocess = function (e) {
+            if (!geminiWs || geminiWs.readyState !== WebSocket.OPEN) return;
+            const input = e.inputBuffer.getChannelData(0), pcm16 = new Int16Array(input.length);
+            for (let i = 0; i < input.length; i++) {
+              const s = Math.max(-1, Math.min(1, input[i]));
+              pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+            }
+            geminiWs.send(JSON.stringify({
+              realtimeInput: {
+                mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }]
+              }
+            }));
+          };
+          source.connect(processor);
+          processor.connect(audioContext.destination);
+        };
+
+        geminiWs.onmessage = async function (event) {
+          const rawText = event.data instanceof Blob ? await event.data.text() : event.data;
+          const msg = JSON.parse(rawText);
+          if (msg.serverContent && msg.serverContent.interrupted && simliClient) {
+            try { simliClient.ClearBuffer(); } catch (e) {}
+          }
+          const parts = msg.serverContent && msg.serverContent.modelTurn && msg.serverContent.modelTurn.parts;
+          if (parts && simliClient) {
+            for (let i = 0; i < parts.length; i++) {
+              if (parts[i].inlineData && parts[i].inlineData.data) {
+                const pcm24 = base64ToInt16Array(parts[i].inlineData.data);
+                const pcm16 = downsample24to16(pcm24);
+                simliClient.sendAudioData(new Uint8Array(pcm16.buffer));
+              }
+            }
+          }
+        };
+
+        geminiWs.onerror = function () {
+          status.innerText = "Erro na ligação de voz Gemini Live.";
+        };
+
+        inicioChamadaTs = Date.now();
+        const timerEl = document.getElementById("timerChamada");
+        timerEl.classList.remove("hidden");
+        intervaloContador = setInterval(function () {
+          const restante = Math.max(0, saldoSegundos - Math.floor((Date.now() - inicioChamadaTs) / 1000));
+          timerEl.innerText = formatarTempo(restante);
+          document.getElementById("saldoBadge").innerText = formatarTempo(restante);
+          if (restante <= 0) window.terminarChamada();
+        }, 1000);
+
+        btnStart.classList.add("hidden");
+        btnStop.classList.remove("hidden");
+        status.innerText = "Em chamada com o Lukas — fala naturalmente!";
+      } catch (err) {
+        status.innerText = "Erro: " + err.message;
+        btnStart.disabled = false;
+        await window.terminarChamada(true);
+      }
+    };
+
+    window.terminarChamada = async function (manterErro) {
+      if (intervaloContador) { clearInterval(intervaloContador); intervaloContador = null; }
+      document.getElementById("timerChamada").classList.add("hidden");
+      if (geminiWs) { try { geminiWs.close(); } catch (e) {} geminiWs = null; }
+      if (simliClient) { try { simliClient.close(); } catch (e) {} simliClient = null; }
+      if (processor) { try { processor.disconnect(); } catch (e) {} processor = null; }
+      if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
+      if (audioContext) { try { audioContext.close(); } catch (e) {} audioContext = null; }
+
+      if (inicioChamadaTs && sessaoAtual) {
+        const segundosGastos = Math.max(1, Math.round((Date.now() - inicioChamadaTs) / 1000));
+        inicioChamadaTs = null;
+        try {
+          const resDesc = await fetch("/api/descontar", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + sessaoAtual.access_token, "Content-Type": "application/json" },
+            body: JSON.stringify({ segundos: segundosGastos })
+          });
+          const dadosDesc = await resDesc.json();
+          if (typeof dadosDesc.segundos_restantes === "number") saldoSegundos = dadosDesc.segundos_restantes;
+        } catch (e) {}
+      }
+      const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop");
+      btnStop.classList.add("hidden");
+      btnStart.classList.remove("hidden");
+      btnStart.disabled = false;
+      atualizarUIConta();
+      if (!manterErro && saldoSegundos >= 15) document.getElementById("status-text").innerText = "Chamada terminada. Saldo atualizado!";
+    };
+  </script>
+</body>
+</html>
+
