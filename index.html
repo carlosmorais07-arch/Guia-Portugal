@@ -149,12 +149,9 @@
       if (!sessaoAtual) return;
       const res = await sb.from("perfis").select("segundos_restantes").eq("id", sessaoAtual.user.id).single();
       if (res.data) saldoSegundos = res.data.segundos_restantes;
-      atualizarUIConta();
-    }
-
-    sb.auth.onAuthStateChange((event, session) => {
-      sessaoAtual = session;
-      if (session) carregarPerfil();
-      else {
-        document.getElementById("saldoBadge").classList.add("hidden");
-        document.getElementById("btnLogout").classList.add("hidden");
+           atualizarUIConta();
+      if (!manterErro && saldoSegundos >= 15) document.getElementById("status-text").innerText = "Chamada terminada. Saldo atualizado!";
+    };
+  </script>
+</body>
+</html>
