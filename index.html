@@ -288,3 +288,11 @@
       btnStop.classList.add("hidden");
       btnCam.classList.add("hidden");
       btnStart.classList.remove("hidden");
+            btnStart.disabled = false;
+      atualizarUIConta();
+      if (!manterErro && saldoSegundos >= 15) document.getElementById("status-text").innerText = "Chamada terminada. Saldo atualizado!";
+    };
+  </script>
+</body>
+</html>
+
