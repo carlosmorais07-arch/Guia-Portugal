@@ -26,17 +26,14 @@
     .btn-primary { background: #2e5a44; color: #fff; border: none; padding: 13px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
     .btn-secondary { background: transparent; color: #2e5a44; border: 1px solid #2e5a44; padding: 11px; border-radius: 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
     #auth-msg { font-size: 12px; text-align: center; font-weight: 600; color: #b71c1c; }
-
     .video-card { width: 100%; background: #141414; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.22); position: relative; aspect-ratio: 9 / 14; max-height: 76vh; }
     #simli-video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
     .doc-cam-box { position: absolute; top: 14px; left: 14px; width: 130px; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; border: 2px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.6); background: #000; z-index: 10; }
     #doc-video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .doc-cam-tag { position: absolute; bottom: 0; inset-x: 0; background: rgba(46, 90, 68, 0.9); color: #fff; font-size: 10px; font-weight: 700; text-align: center; padding: 3px 4px; }
-
     .overlay-top { position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.65); color: #fff; padding: 6px 12px; border-radius: 16px; font-size: 12px; font-weight: 700; z-index: 10; }
     .overlay-bottom { position: absolute; inset: auto 0 0 0; padding: 16px; background: linear-gradient(transparent, rgba(0,0,0,0.94)); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 10; }
     .captions-box { width: 100%; background: rgba(0, 0, 0, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.18); color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); font-size: 16px; font-weight: 600; line-height: 1.4; padding: 10px 14px; border-radius: 14px; text-align: center; max-height: 115px; overflow-y: auto; }
-
     #status-text { color: #d8d8d8; font-size: 12px; text-align: center; }
     .call-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .btn-call { background: #2e7d32; color: #fff; border: none; padding: 14px 26px; border-radius: 30px; font-size: 15px; font-weight: 700; cursor: pointer; }
@@ -61,7 +58,6 @@
       <button id="btnLogout" class="btn-small hidden" onclick="terminarSessao()">Sair</button>
     </div>
   </header>
-
   <main>
     <div id="authSection" class="auth-card">
       <h2>Entrar no Guia Portugal</h2>
@@ -72,7 +68,6 @@
       <button type="button" class="btn-secondary" onclick="criarConta()">Criar Conta Grátis (+2 min)</button>
       <p id="auth-msg"></p>
     </div>
-
     <div id="appSection" class="video-card hidden">
       <video id="simli-video" autoplay playsinline></video>
       <audio id="simli-audio" autoplay></audio>
@@ -105,36 +100,15 @@
 
     let sessaoAtual = null, saldoSegundos = 0, deferredPrompt = null;
     let simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
-    let docStream = null, intervaloFramesDoc = null;
-    let inicioChamadaTs = null, intervaloContador = null;
+    let docStream = null, intervaloFramesDoc = null, inicioChamadaTs = null, intervaloContador = null;
     let legendasAtivas = true, textoLegendaAtual = "";
-
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById("btnInstall").classList.remove("hidden");
-    });
-
-    window.instalarApp = async function () {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      document.getElementById("btnInstall").classList.add("hidden");
-    };
 
     window.alternarLegendas = function () {
       legendasAtivas = !legendasAtivas;
-      const btn = document.getElementById("btnCC");
-      const box = document.getElementById("liveCaptions");
-      if (legendasAtivas) {
-        btn.classList.add("ativo");
-        if (textoLegendaAtual) box.classList.remove("hidden");
-      } else {
-        btn.classList.remove("ativo");
-        box.classList.add("hidden");
-      }
+      const btn = document.getElementById("btnCC"), box = document.getElementById("liveCaptions");
+      btn.classList.toggle("ativo", legendasAtivas);
+      if (legendasAtivas && textoLegendaAtual) box.classList.remove("hidden");
+      else box.classList.add("hidden");
     };
 
     function formatarTempo(seg) {
@@ -178,35 +152,18 @@
     });
 
     window.fazerLogin = async function () {
-      const msg = document.getElementById("auth-msg");
-      msg.style.color = "#b71c1c";
-      msg.innerText = "A entrar...";
-      const res = await sb.auth.signInWithPassword({
-        email: document.getElementById("emailInput").value.trim(),
-        password: document.getElementById("passInput").value
-      });
+      const msg = document.getElementById("auth-msg"); msg.innerText = "A entrar...";
+      const res = await sb.auth.signInWithPassword({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passInput").value });
       msg.innerText = res.error ? res.error.message : "";
     };
 
     window.criarConta = async function () {
-      const msg = document.getElementById("auth-msg");
-      msg.style.color = "#b71c1c";
-      msg.innerText = "A criar conta...";
-      const res = await sb.auth.signUp({
-        email: document.getElementById("emailInput").value.trim(),
-        password: document.getElementById("passInput").value
-      });
-      if (res.error) msg.innerText = res.error.message;
-      else if (!res.data.session) {
-        msg.style.color = "#2e5a44";
-        msg.innerText = "Conta criada! Verifica o e-mail.";
-      } else msg.innerText = "";
+      const msg = document.getElementById("auth-msg"); msg.innerText = "A criar conta...";
+      const res = await sb.auth.signUp({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passInput").value });
+      msg.innerText = res.error ? res.error.message : "";
     };
 
-    window.terminarSessao = async function () {
-      await window.terminarChamada(true);
-      await sb.auth.signOut();
-    };
+    window.terminarSessao = async function () { await window.terminarChamada(true); await sb.auth.signOut(); };
 
     function arrayBufferToBase64(buffer) {
       let binary = "", bytes = new Uint8Array(buffer);
@@ -221,9 +178,7 @@
     }
 
     function downsample24to16(int16Data) {
-      const ratio = 24000 / 16000;
-      const newLen = Math.floor(int16Data.length / ratio);
-      const out = new Int16Array(newLen);
+      const ratio = 24000 / 16000, newLen = Math.floor(int16Data.length / ratio), out = new Int16Array(newLen);
       for (let i = 0; i < newLen; i++) out[i] = int16Data[Math.floor(i * ratio)];
       return out;
     }
@@ -233,57 +188,34 @@
       if (docStream) { docStream.getTracks().forEach((t) => t.stop()); docStream = null; }
       document.getElementById("docCamBox").classList.add("hidden");
       const btnCam = document.getElementById("btnCam");
-      btnCam.classList.remove("ativa");
-      btnCam.innerText = "📷 Documento";
+      btnCam.classList.remove("ativa"); btnCam.innerText = "📷 Documento";
     }
 
     window.alternarCamaraDoc = async function () {
-      if (docStream) {
-        desligarCamaraDoc();
-        document.getElementById("status-text").innerText = "Câmara de documentos desligada.";
-        return;
-      }
+      if (docStream) { desligarCamaraDoc(); return; }
       try {
-        docStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }
-        });
-        const docVideo = document.getElementById("doc-video");
-        docVideo.srcObject = docStream;
+        docStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+        const docVideo = document.getElementById("doc-video"); docVideo.srcObject = docStream;
         document.getElementById("docCamBox").classList.remove("hidden");
-
-        const btnCam = document.getElementById("btnCam");
-        btnCam.classList.add("ativa");
-        btnCam.innerText = "⏹️ Fechar Cam";
-        document.getElementById("status-text").innerText = "Aponta a câmara para o documento e fala na tua língua!";
-
-        const canvas = document.getElementById("docCanvas");
-        const ctx = canvas.getContext("2d");
-
+        const btnCam = document.getElementById("btnCam"); btnCam.classList.add("ativa"); btnCam.innerText = "⏹️ Fechar Cam";
+        const canvas = document.getElementById("docCanvas"), ctx = canvas.getContext("2d");
         intervaloFramesDoc = setInterval(function () {
           if (!geminiWs || geminiWs.readyState !== WebSocket.OPEN || !docVideo.videoWidth) return;
           const scale = Math.min(1, 800 / docVideo.videoWidth);
-          canvas.width = Math.floor(docVideo.videoWidth * scale);
-          canvas.height = Math.floor(docVideo.videoHeight * scale);
+          canvas.width = Math.floor(docVideo.videoWidth * scale); canvas.height = Math.floor(docVideo.videoHeight * scale);
           ctx.drawImage(docVideo, 0, 0, canvas.width, canvas.height);
-
           const partes = canvas.toDataURL("image/jpeg", 0.75).split(",");
-          geminiWs.send(JSON.stringify({
-            realtimeInput: { mediaChunks: [{ mimeType: "image/jpeg", data: partes.pop() }] }
-          }));
+          geminiWs.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "image/jpeg", data: partes.pop() }] } }));
         }, 2500);
-      } catch (err) {
-        document.getElementById("status-text").innerText = "Erro na câmara: " + err.message;
-      }
+      } catch (err) { document.getElementById("status-text").innerText = "Erro na câmara: " + err.message; }
     };
+
     window.iniciarChamada = async function () {
       if (!sessaoAtual) return;
       const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), btnCam = document.getElementById("btnCam"), btnCC = document.getElementById("btnCC"), status = document.getElementById("status-text");
-      btnStart.disabled = true;
-      status.innerText = "A verificar saldo e a ligar ao Lukas...";
-
+      btnStart.disabled = true; status.innerText = "A verificar saldo e a ligar ao Lukas...";
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true } });
-
         const res = await fetch("/api/sessao", { method: "POST", headers: { "Authorization": "Bearer " + sessaoAtual.access_token } });
         const dados = await res.json();
         if (!res.ok) throw new Error(dados.error || "Erro ao iniciar sessão.");
@@ -301,25 +233,14 @@
           geminiWs.send(JSON.stringify({
             setup: {
               model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
-              generationConfig: {
-                responseModalities: ["AUDIO"],
-                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
-              },
+              generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } },
               outputAudioTranscription: {},
-              systemInstruction: {
-                parts: [{ text: "Es o Lukas, um consultor especialista sobre servicos publicos, financas, saude, contratos e burocracia em Portugal. Deteta automaticamente a lingua do utilizador e responde sempre na mesma lingua. Quando mostrar um documento pela camara, le o texto, explica e encaminha passo a passo." }]
-              }
+              systemInstruction: { parts: [{ text: "És o Lukas, consultor especialista sobre serviços públicos, finanças, saúde, contratos e burocracia em Portugal. Deteta automaticamente a língua do utilizador e responde sempre na mesma língua. Quando mostrar um documento pela câmara, lê o texto, explica e encaminha passo a passo." }] }
             }
           }));
-
           setTimeout(function () {
             if (geminiWs && geminiWs.readyState === WebSocket.OPEN) {
-              geminiWs.send(JSON.stringify({
-                clientContent: {
-                  turns: [{ role: "user", parts: [{ text: "Ola Lukas! Cumprimenta-me em portugues de Portugal de forma breve." }] }],
-                  turnComplete: true
-                }
-              }));
+              geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "Olá Lukas! Cumprimenta-me em português de Portugal de forma breve." }] }], turnComplete: true } }));
             }
           }, 600);
 
@@ -329,86 +250,53 @@
           processor.onaudioprocess = function (e) {
             if (!geminiWs || geminiWs.readyState !== WebSocket.OPEN) return;
             const input = e.inputBuffer.getChannelData(0), pcm16 = new Int16Array(input.length);
-            for (let i = 0; i < input.length; i++) {
-              const s = Math.max(-1, Math.min(1, input[i]));
-              pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
-            }
-            geminiWs.send(JSON.stringify({
-              realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }] }
-            }));
+            for (let i = 0; i < input.length; i++) { const s = Math.max(-1, Math.min(1, input[i])); pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF; }
+            geminiWs.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }] } }));
           };
-          source.connect(processor);
-          processor.connect(audioContext.destination);
+          source.connect(processor); processor.connect(audioContext.destination);
         };
 
         geminiWs.onmessage = async function (event) {
           const rawText = event.data instanceof Blob ? await event.data.text() : event.data;
-          const msg = JSON.parse(rawText);
-          const sc = msg.serverContent;
+          const msg = JSON.parse(rawText), sc = msg.serverContent;
           if (!sc) return;
-
-          if (sc.interrupted && simliClient) {
-            try { simliClient.ClearBuffer(); } catch (e) {}
-            textoLegendaAtual = "";
-          }
+                    if (sc.interrupted && simliClient) { try { simliClient.ClearBuffer(); } catch (e) {} textoLegendaAtual = ""; }
           if (sc.turnComplete) textoLegendaAtual = "";
-
           if (sc.outputTranscription && sc.outputTranscription.text) {
             textoLegendaAtual += sc.outputTranscription.text;
-            const capBox = document.getElementById("liveCaptions");
-            capBox.innerText = textoLegendaAtual.trim();
-            if (legendasAtivas) {
-              capBox.classList.remove("hidden");
-              capBox.scrollTop = capBox.scrollHeight;
-            }
+            const capBox = document.getElementById("liveCaptions"); capBox.innerText = textoLegendaAtual.trim();
+            if (legendasAtivas) { capBox.classList.remove("hidden"); capBox.scrollTop = capBox.scrollHeight; }
           }
-
           const parts = sc.modelTurn && sc.modelTurn.parts;
           if (parts && simliClient) {
             for (let i = 0; i < parts.length; i++) {
               if (parts[i].inlineData && parts[i].inlineData.data) {
-                const pcm24 = base64ToInt16Array(parts[i].inlineData.data);
-                const pcm16 = downsample24to16(pcm24);
+                const pcm16 = downsample24to16(base64ToInt16Array(parts[i].inlineData.data));
                 simliClient.sendAudioData(new Uint8Array(pcm16.buffer));
               }
             }
           }
         };
 
-        geminiWs.onerror = function () {
-          status.innerText = "Erro na ligacao de voz Gemini Live.";
-        };
-
-        geminiWs.onclose = function (ev) {
-          if (ev.code !== 1000) status.innerText = "Voz desligada (" + ev.code + "): " + (ev.reason || "Verifica o modelo/chave Gemini");
-        };
+        geminiWs.onclose = function (ev) { if (ev.code !== 1000) status.innerText = "Voz desligada (" + ev.code + "): " + (ev.reason || "Verifica chave/modelo Gemini"); };
 
         inicioChamadaTs = Date.now();
-        const timerEl = document.getElementById("timerChamada");
-        timerEl.classList.remove("hidden");
+        const timerEl = document.getElementById("timerChamada"); timerEl.classList.remove("hidden");
         intervaloContador = setInterval(function () {
           const restante = Math.max(0, saldoSegundos - Math.floor((Date.now() - inicioChamadaTs) / 1000));
-          timerEl.innerText = formatarTempo(restante);
-          document.getElementById("saldoBadge").innerText = formatarTempo(restante);
+          timerEl.innerText = formatarTempo(restante); document.getElementById("saldoBadge").innerText = formatarTempo(restante);
           if (restante <= 0) window.terminarChamada();
         }, 1000);
 
-        btnStart.classList.add("hidden");
-        btnCam.classList.remove("hidden");
-        btnCC.classList.remove("hidden");
-        btnStop.classList.remove("hidden");
-        status.innerText = "Em chamada! Fala em qualquer lingua ou mostra um documento.";
+        btnStart.classList.add("hidden"); btnCam.classList.remove("hidden"); btnCC.classList.remove("hidden"); btnStop.classList.remove("hidden");
+        status.innerText = "Em chamada! Fala em qualquer língua ou mostra um documento.";
       } catch (err) {
-        status.innerText = "Erro: " + err.message;
-        btnStart.disabled = false;
-        await window.terminarChamada(true);
+        status.innerText = "Erro: " + err.message; btnStart.disabled = false; await window.terminarChamada(true);
       }
     };
 
     window.terminarChamada = async function (manterErro) {
-      desligarCamaraDoc();
-      textoLegendaAtual = "";
-      document.getElementById("liveCaptions").classList.add("hidden");
+      desligarCamaraDoc(); textoLegendaAtual = ""; document.getElementById("liveCaptions").classList.add("hidden");
       if (intervaloContador) { clearInterval(intervaloContador); intervaloContador = null; }
       document.getElementById("timerChamada").classList.add("hidden");
       if (geminiWs) { try { geminiWs.close(); } catch (e) {} geminiWs = null; }
@@ -416,29 +304,20 @@
       if (processor) { try { processor.disconnect(); } catch (e) {} processor = null; }
       if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
       if (audioContext) { try { audioContext.close(); } catch (e) {} audioContext = null; }
-
       if (inicioChamadaTs && sessaoAtual) {
-        const segundosGastos = Math.max(1, Math.round((Date.now() - inicioChamadaTs) / 1000));
-        inicioChamadaTs = null;
+        const segundosGastos = Math.max(1, Math.round((Date.now() - inicioChamadaTs) / 1000)); inicioChamadaTs = null;
         try {
-          const resDesc = await fetch("/api/descontar", {
-            method: "POST",
-            headers: { "Authorization": "Bearer " + sessaoAtual.access_token, "Content-Type": "application/json" },
-            body: JSON.stringify({ segundos: segundosGastos })
-          });
+          const resDesc = await fetch("/api/descontar", { method: "POST", headers: { "Authorization": "Bearer " + sessaoAtual.access_token, "Content-Type": "application/json" }, body: JSON.stringify({ segundos: segundosGastos }) });
           const dadosDesc = await resDesc.json();
           if (typeof dadosDesc.segundos_restantes === "number") saldoSegundos = dadosDesc.segundos_restantes;
         } catch (e) {}
       }
       const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), btnCam = document.getElementById("btnCam"), btnCC = document.getElementById("btnCC");
-      btnStop.classList.add("hidden");
-      btnCam.classList.add("hidden");
-      btnCC.classList.add("hidden");
-      btnStart.classList.remove("hidden");
-      btnStart.disabled = false;
-      atualizarUIConta();
+      btnStop.classList.add("hidden"); btnCam.classList.add("hidden"); btnCC.classList.add("hidden");
+      btnStart.classList.remove("hidden"); btnStart.disabled = false; atualizarUIConta();
       if (!manterErro && saldoSegundos >= 15) document.getElementById("status-text").innerText = "Chamada terminada. Saldo atualizado!";
     };
   </script>
 </body>
 </html>
+
