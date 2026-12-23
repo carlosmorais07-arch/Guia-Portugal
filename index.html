@@ -35,10 +35,7 @@
 
     .overlay-top { position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.65); color: #fff; padding: 6px 12px; border-radius: 16px; font-size: 12px; font-weight: 700; z-index: 10; }
     .overlay-bottom { position: absolute; inset: auto 0 0 0; padding: 16px; background: linear-gradient(transparent, rgba(0,0,0,0.94)); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 10; }
-
-    /* Caixa de Legendas em Tempo Real */
     .captions-box { width: 100%; background: rgba(0, 0, 0, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.18); color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); font-size: 16px; font-weight: 600; line-height: 1.4; padding: 10px 14px; border-radius: 14px; text-align: center; max-height: 115px; overflow-y: auto; }
-
 
     #status-text { color: #d8d8d8; font-size: 12px; text-align: center; }
     .call-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -278,7 +275,6 @@
         document.getElementById("status-text").innerText = "Erro na câmara: " + err.message;
       }
     };
-
     window.iniciarChamada = async function () {
       if (!sessaoAtual) return;
       const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), btnCam = document.getElementById("btnCam"), btnCC = document.getElementById("btnCC"), status = document.getElementById("status-text");
@@ -304,17 +300,28 @@
         geminiWs.onopen = function () {
           geminiWs.send(JSON.stringify({
             setup: {
-              model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
+              model: "models/gemini-2.0-flash-exp",
               generationConfig: {
                 responseModalities: ["AUDIO"],
                 speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
               },
               outputAudioTranscription: {},
-                     systemInstruction: {
-                parts: [{ text: "És o Lukas, um consultor especialista sobre serviços públicos, imigração (AIMA), finanças, saúde, contratos e burocracia em Portugal. AUTONOMIA LINGUÍSTICA: Deteta automaticamente a língua em que o utilizador falar contigo (Português de Portugal, Inglês, Francês, Espanhol, Ucraniano, Hindi, etc.) e responde SEMPRE de forma natural e fluente na mesma língua do utilizador. Se o utilizador mudar de língua a meio da conversa, acompanha-o de imediato. Quando ele te mostrar um documento português pela câmara, lê o conteúdo em português, traduz e explica o significado na língua do utilizador, destacando prazos ou valores e encaminhando passo a passo sobre onde ir e o que fazer em Portugal." }]
+              systemInstruction: {
+                parts: [{ text: "Es o Lukas, um consultor especialista sobre servicos publicos, financas, saude, contratos e burocracia em Portugal. Deteta automaticamente a lingua do utilizador e responde sempre na mesma lingua. Quando mostrar um documento pela camara, le o texto, explica e encaminha passo a passo." }]
               }
             }
           }));
+
+          setTimeout(function () {
+            if (geminiWs && geminiWs.readyState === WebSocket.OPEN) {
+              geminiWs.send(JSON.stringify({
+                clientContent: {
+                  turns: [{ role: "user", parts: [{ text: "Ola Lukas! Cumprimenta-me em portugues de Portugal de forma breve." }] }],
+                  turnComplete: true
+                }
+              }));
+            }
+          }, 600);
 
           audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
           const source = audioContext.createMediaStreamSource(localStream);
@@ -344,10 +351,7 @@
             try { simliClient.ClearBuffer(); } catch (e) {}
             textoLegendaAtual = "";
           }
-
-          if (sc.turnComplete) {
-            textoLegendaAtual = "";
-          }
+          if (sc.turnComplete) textoLegendaAtual = "";
 
           if (sc.outputTranscription && sc.outputTranscription.text) {
             textoLegendaAtual += sc.outputTranscription.text;
@@ -372,7 +376,11 @@
         };
 
         geminiWs.onerror = function () {
-          status.innerText = "Erro na ligação de voz Gemini Live.";
+          status.innerText = "Erro na ligacao de voz Gemini Live.";
+        };
+
+        geminiWs.onclose = function (ev) {
+          if (ev.code !== 1000) status.innerText = "Voz desligada (" + ev.code + "): " + (ev.reason || "Verifica o modelo/chave Gemini");
         };
 
         inicioChamadaTs = Date.now();
@@ -389,7 +397,7 @@
         btnCam.classList.remove("hidden");
         btnCC.classList.remove("hidden");
         btnStop.classList.remove("hidden");
-        status.innerText = "Em chamada! Fala em qualquer língua ou mostra um documento.";
+        status.innerText = "Em chamada! Fala em qualquer lingua ou mostra um documento.";
       } catch (err) {
         status.innerText = "Erro: " + err.message;
         btnStart.disabled = false;
@@ -434,4 +442,3 @@
   </script>
 </body>
 </html>
-
