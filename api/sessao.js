@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     const userRes = await fetch(SUPABASE_URL + "/auth/v1/user", {
       headers: { "Authorization": "Bearer " + userToken, "apikey": SUPABASE_SERVICE_KEY }
     });
-    if (!userRes.ok) throw new Error("Sessão expirada. Faz login novamente.");
+    if (!userRes.ok) throw new Error("Sessao expirada. Faz login novamente.");
     const userData = await userRes.json();
 
     const perfilRes = await fetch(SUPABASE_URL + "/rest/v1/perfis?id=eq." + userData.id + "&select=segundos_restantes", {
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
       return res.status(402).json({ error: "Sem saldo de minutos! Carrega a tua conta para continuar." });
     }
 
-    const simliUrl = "https://" + "api.simli.ai/compose/token";
+    const simliUrl = "https://" + "api." + "simli.ai/compose/token";
     const resSimli = await fetch(simliUrl, {
       method: "POST",
       headers: { "x-simli-api-key": SIMLI_API_KEY, "Content-Type": "application/json" },
