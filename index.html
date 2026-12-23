@@ -6,7 +6,6 @@
   <meta name="theme-color" content="#2c2520" />
   <link rel="manifest" href="/manifest.json" />
   <title>Guia Portugal — Consultor Pessoal</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #f3ede4; color: #2c2520; display: flex; flex-direction: column; min-height: 100vh; }
@@ -75,24 +74,42 @@
     </div>
   </main>
 
-  <script>
-    var SUPABASE_URL = "https://" + "msaoabjrbrioueteiaee.supabase.co";
-    var SUPABASE_ANON_KEY = "sb_publishable_8zOSwZgB7OtgjwMg90UX1w_XLX69997";
-    var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  <script type="module">
+    const supaModUrl = "https://" + "cdn." + "jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+    const { createClient } = await import(supaModUrl);
 
-    var sessaoAtual = null, saldoSegundos = 0, deferredPrompt = null;
-    var simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
-    var inicioChamadaTs = null, intervaloContador = null;
+    const SUPABASE_URL = "https://" + "msaoabjrbrioueteiaee." + "supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_8zOSwZgB7OtgjwMg90UX1w_XLX69997";
+    const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
-    window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; document.getElementById("btnInstall").classList.remove("hidden"); });
-    async function instalarApp() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById("btnInstall").classList.add("hidden"); }
+    let sessaoAtual = null, saldoSegundos = 0, deferredPrompt = null;
+    let simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
+    let inicioChamadaTs = null, intervaloContador = null;
 
-    function formatarTempo(seg) { var m = Math.floor(seg / 60), s = seg % 60; return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s; }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("btnInstall").classList.remove("hidden");
+    });
+
+    window.instalarApp = async function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("btnInstall").classList.add("hidden");
+    };
+
+    function formatarTempo(seg) {
+      const m = Math.floor(seg / 60), s = seg % 60;
+      return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+    }
 
     function atualizarUIConta() {
-      var badge = document.getElementById("saldoBadge");
-      badge.innerText = formatarTempo(saldoSegundos); badge.classList.remove("hidden");
+      const badge = document.getElementById("saldoBadge");
+      badge.innerText = formatarTempo(saldoSegundos);
+      badge.classList.remove("hidden");
       document.getElementById("btnLogout").classList.remove("hidden");
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("appSection").classList.remove("hidden");
@@ -108,12 +125,12 @@
 
     async function carregarPerfil() {
       if (!sessaoAtual) return;
-      var res = await sb.from("perfis").select("segundos_restantes").eq("id", sessaoAtual.user.id).single();
+      const res = await sb.from("perfis").select("segundos_restantes").eq("id", sessaoAtual.user.id).single();
       if (res.data) saldoSegundos = res.data.segundos_restantes;
       atualizarUIConta();
     }
 
-    sb.auth.onAuthStateChange(function (event, session) {
+    sb.auth.onAuthStateChange((event, session) => {
       sessaoAtual = session;
       if (session) carregarPerfil();
       else {
@@ -124,31 +141,35 @@
       }
     });
 
-    async function fazerLogin() {
-      var msg = document.getElementById("auth-msg"); msg.innerText = "A entrar...";
-      var res = await sb.auth.signInWithPassword({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passInput").value });
+    window.fazerLogin = async function () {
+      const msg = document.getElementById("auth-msg");
+      msg.style.color = "#b71c1c";
+      msg.innerText = "A entrar...";
+      const res = await sb.auth.signInWithPassword({
+        email: document.getElementById("emailInput").value.trim(),
+        password: document.getElementById("passInput").value
+      });
       msg.innerText = res.error ? res.error.message : "";
-    }
+    };
 
-    async function criarConta() {
-      var msg = document.getElementById("auth-msg"); msg.innerText = "A criar conta...";
-      var res = await sb.auth.signUp({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passInput").value });
+    window.criarConta = async function () {
+      const msg = document.getElementById("auth-msg");
+      msg.style.color = "#b71c1c";
+      msg.innerText = "A criar conta...";
+      const res = await sb.auth.signUp({
+        email: document.getElementById("emailInput").value.trim(),
+        password: document.getElementById("passInput").value
+      });
       if (res.error) msg.innerText = res.error.message;
-      else if (!res.data.session) { msg.style.color = "#2e5a44"; msg.innerText = "Conta criada! Verifica o e-mail."; }
-      else msg.innerText = "";
-    }
+      else if (!res.data.session) {
+        msg.style.color = "#2e5a44";
+        msg.innerText = "Conta criada! Verifica o e-mail (ou desativa a confirmação no Supabase).";
+      } else msg.innerText = "";
+    };
 
-    async function terminarSessao() { await terminarChamada(true); await sb.auth.signOut(); }
+    window.terminarSessao = async function () {
+      await window.terminarChamada(true);
+      await sb.auth.signOut();
+    };
 
     function arrayBufferToBase64(buffer) {
-      var binary = "", bytes = new Uint8Array(buffer);
-      for (var i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
-      return btoa(binary);
-    }
-
-    function base64ToInt16Array(base64) {
-      var binary = atob(base64), bytes = new Uint8Array(binary.length);
-      for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return new Int16Array(bytes.buffer);
-    }
-
