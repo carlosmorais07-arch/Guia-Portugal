@@ -27,12 +27,13 @@ export default async function handler(req, res) {
     }
     const userData = await userRes.json();
 
-    const perfilRes = await fetch(SUPABASE_URL + "/rest/v1/perfis?id=eq." + userData.id + "&select=segundos_restantes", {
+       const perfilRes = await fetch(SUPABASE_URL + "/rest/v1/perfis?id=eq." + userData.id + "&select=segundos_restantes", {
       headers: {
-        "Authorization": "Bearer " + SUPABASE_SERVICE_KEY,
-        "apikey": SUPABASE_SERVICE_KEY
+        "Authorization": "Bearer " + userToken,
+        "apikey": "sb_publishable_8zOSwZgB7OtgjwMg90UX1w_XLX69997"
       }
     });
+    
     const perfis = await perfilRes.json();
     const saldo = perfis && perfis[0] ? perfis[0].segundos_restantes : 0;
 
