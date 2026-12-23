@@ -18,7 +18,7 @@
     .saldo-badge { background: #2e5a44; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
     .btn-small { background: #efe7db; border: 1px solid #d8ccbc; padding: 6px 11px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; color: #2c2520; }
     .hidden { display: none !important; }
-    main { flex: 1; max-width: 480px; width: 100%; margin: 0 auto; padding: 20px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+    main { flex: 1; max-width: 480px; width: 100%; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
     .auth-card { width: 100%; background: #fffcf7; border: 1px solid #e2d9cc; border-radius: 22px; padding: 28px 22px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 14px; }
     .auth-card h2 { font-size: 20px; text-align: center; }
     .auth-card p { font-size: 13px; color: #6e6359; text-align: center; line-height: 1.4; }
@@ -26,14 +26,24 @@
     .btn-primary { background: #2e5a44; color: #fff; border: none; padding: 13px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
     .btn-secondary { background: transparent; color: #2e5a44; border: 1px solid #2e5a44; padding: 11px; border-radius: 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
     #auth-msg { font-size: 12px; text-align: center; font-weight: 600; color: #b71c1c; }
-    .video-card { width: 100%; background: #141414; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.22); position: relative; aspect-ratio: 9 / 14; max-height: 70vh; }
+
+    .video-card { width: 100%; background: #141414; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.22); position: relative; aspect-ratio: 9 / 14; max-height: 75vh; }
     #simli-video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
+
+    /* Pré-visualização da Câmara de Documentos */
+    .doc-cam-box { position: absolute; top: 14px; left: 14px; width: 135px; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; border: 2px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.6); background: #000; z-index: 10; }
+    #doc-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .doc-cam-tag { position: absolute; bottom: 0; inset-x: 0; background: rgba(46, 90, 68, 0.9); color: #fff; font-size: 10px; font-weight: 700; text-align: center; padding: 3px 4px; }
+
     .overlay-top { position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.65); color: #fff; padding: 6px 12px; border-radius: 16px; font-size: 12px; font-weight: 700; }
-    .overlay-bottom { position: absolute; inset: auto 0 0 0; padding: 20px; background: linear-gradient(transparent, rgba(0,0,0,0.88)); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .overlay-bottom { position: absolute; inset: auto 0 0 0; padding: 18px; background: linear-gradient(transparent, rgba(0,0,0,0.92)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
     #status-text { color: #e0e0e0; font-size: 13px; text-align: center; }
-    .btn-call { background: #2e7d32; color: #fff; border: none; padding: 14px 28px; border-radius: 30px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .call-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .btn-call { background: #2e7d32; color: #fff; border: none; padding: 14px 26px; border-radius: 30px; font-size: 15px; font-weight: 700; cursor: pointer; }
     .btn-call:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-hangup { background: #d32f2f; color: #fff; border: none; padding: 14px 28px; border-radius: 30px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn-cam { background: #1976d2; color: #fff; border: none; padding: 12px 18px; border-radius: 30px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-cam.ativa { background: #0d47a1; border: 2px solid #90caf9; }
+    .btn-hangup { background: #d32f2f; color: #fff; border: none; padding: 12px 20px; border-radius: 30px; font-size: 14px; font-weight: 700; cursor: pointer; }
     .btn-buy { background: #f57c00; color: #fff; border: none; padding: 12px 22px; border-radius: 24px; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; }
   </style>
 </head>
@@ -41,7 +51,7 @@
   <header>
     <div class="brand">
       <div class="logo-badge">PT</div>
-      <div class="brand-text"><h1>Guia Portugal</h1><p>Lukas • Consultor Pessoal</p></div>
+      <div class="brand-text"><h1>Guia Portugal</h1><p>Lukas • Consultor & Leitor de Docs</p></div>
     </div>
     <div class="header-actions">
       <span id="saldoBadge" class="saldo-badge hidden">00:00</span>
@@ -53,7 +63,7 @@
   <main>
     <div id="authSection" class="auth-card">
       <h2>Entrar no Guia Portugal</h2>
-      <p>Cria a tua conta gratuita e recebe <strong>2 minutos grátis</strong> para falar com o Lukas em tempo real.</p>
+      <p>Cria a tua conta gratuita e recebe <strong>2 minutos grátis</strong> para falar com o Lukas e mostrar documentos pela câmara.</p>
       <input type="email" id="emailInput" placeholder="O teu e-mail" autocomplete="email" />
       <input type="password" id="passInput" placeholder="Palavra-passe (mín. 6 caracteres)" autocomplete="current-password" />
       <button type="button" class="btn-primary" onclick="fazerLogin()">Entrar</button>
@@ -64,11 +74,22 @@
     <div id="appSection" class="video-card hidden">
       <video id="simli-video" autoplay playsinline></video>
       <audio id="simli-audio" autoplay></audio>
+
+      <!-- Janela da câmara de documentos -->
+      <div id="docCamBox" class="doc-cam-box hidden">
+        <video id="doc-video" autoplay playsinline muted></video>
+        <div class="doc-cam-tag">A ler documento...</div>
+      </div>
+      <canvas id="docCanvas" class="hidden"></canvas>
+
       <div id="timerChamada" class="overlay-top hidden">00:00</div>
       <div class="overlay-bottom">
         <p id="status-text">Carrega abaixo para iniciar uma videochamada fluida com o Lukas.</p>
-        <button id="btnStart" class="btn-call" onclick="iniciarChamada()">Ligar ao Lukas</button>
-        <button id="btnStop" class="btn-hangup hidden" onclick="terminarChamada()">Terminar Chamada</button>
+        <div class="call-controls">
+          <button id="btnStart" class="btn-call" onclick="iniciarChamada()">Ligar ao Lukas</button>
+          <button id="btnCam" class="btn-cam hidden" onclick="alternarCamaraDoc()">📷 Mostrar Documento</button>
+          <button id="btnStop" class="btn-hangup hidden" onclick="terminarChamada()">Terminar</button>
+        </div>
         <a id="btnRecarregar" href="#planos" class="btn-buy hidden" onclick="alert('Em breve: pagamento MB WAY / Cartão!')">Carregar +20 Minutos (9,99 €)</a>
       </div>
     </div>
@@ -84,6 +105,7 @@
 
     let sessaoAtual = null, saldoSegundos = 0, deferredPrompt = null;
     let simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
+    let docStream = null, intervaloFramesDoc = null;
     let inicioChamadaTs = null, intervaloContador = null;
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
@@ -136,190 +158,3 @@
       else {
         document.getElementById("saldoBadge").classList.add("hidden");
         document.getElementById("btnLogout").classList.add("hidden");
-        document.getElementById("appSection").classList.add("hidden");
-        document.getElementById("authSection").classList.remove("hidden");
-      }
-    });
-
-    window.fazerLogin = async function () {
-      const msg = document.getElementById("auth-msg");
-      msg.style.color = "#b71c1c";
-      msg.innerText = "A entrar...";
-      const res = await sb.auth.signInWithPassword({
-        email: document.getElementById("emailInput").value.trim(),
-        password: document.getElementById("passInput").value
-      });
-      msg.innerText = res.error ? res.error.message : "";
-    };
-
-    window.criarConta = async function () {
-      const msg = document.getElementById("auth-msg");
-      msg.style.color = "#b71c1c";
-      msg.innerText = "A criar conta...";
-      const res = await sb.auth.signUp({
-        email: document.getElementById("emailInput").value.trim(),
-        password: document.getElementById("passInput").value
-      });
-      if (res.error) msg.innerText = res.error.message;
-      else if (!res.data.session) {
-        msg.style.color = "#2e5a44";
-        msg.innerText = "Conta criada! Verifica o e-mail (ou desativa a confirmação no Supabase).";
-      } else msg.innerText = "";
-    };
-
-    window.terminarSessao = async function () {
-      await window.terminarChamada(true);
-      await sb.auth.signOut();
-    };
-
-      function arrayBufferToBase64(buffer) {
-      let binary = "", bytes = new Uint8Array(buffer);
-      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
-      return btoa(binary);
-    }
-
-    function base64ToInt16Array(base64) {
-      const binary = atob(base64), bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return new Int16Array(bytes.buffer);
-    }
-
-    function downsample24to16(int16Data) {
-      const ratio = 24000 / 16000;
-      const newLen = Math.floor(int16Data.length / ratio);
-      const out = new Int16Array(newLen);
-      for (let i = 0; i < newLen; i++) out[i] = int16Data[Math.floor(i * ratio)];
-      return out;
-    }
-
-    window.iniciarChamada = async function () {
-      if (!sessaoAtual) return;
-      const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), status = document.getElementById("status-text");
-      btnStart.disabled = true;
-      status.innerText = "A verificar saldo e a ligar ao Lukas...";
-
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true } });
-
-        const res = await fetch("/api/sessao", { method: "POST", headers: { "Authorization": "Bearer " + sessaoAtual.access_token } });
-        const dados = await res.json();
-        if (!res.ok) throw new Error(dados.error || "Erro ao iniciar sessão.");
-
-        const simliCdnUrl = "https://" + "cdn." + "jsdelivr.net/npm/simli-client@3.2.0/+esm";
-        const mod = await import(simliCdnUrl);
-        simliClient = new mod.SimliClient(dados.simli_token, document.getElementById("simli-video"), document.getElementById("simli-audio"), null);
-        await simliClient.start();
-
-        const wsHost = "generativelanguage." + "googleapis.com";
-        const wsPath = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + dados.gemini_key;
-        geminiWs = new WebSocket("wss://" + wsHost + wsPath);
-
-        geminiWs.onopen = function () {
-          geminiWs.send(JSON.stringify({
-            setup: {
-              model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
-              generationConfig: {
-                responseModalities: ["AUDIO"],
-                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
-              },
-              systemInstruction: {
-                parts: [{ text: "És o Lukas, um amigo e consultor português versátil, culto e bem informado sobre todas as matérias em Portugal. Fala sempre em português de Portugal natural, claro, empático e conciso." }]
-              }
-            }
-          }));
-
-          audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-          const source = audioContext.createMediaStreamSource(localStream);
-          processor = audioContext.createScriptProcessor(4096, 1, 1);
-          processor.onaudioprocess = function (e) {
-            if (!geminiWs || geminiWs.readyState !== WebSocket.OPEN) return;
-            const input = e.inputBuffer.getChannelData(0), pcm16 = new Int16Array(input.length);
-            for (let i = 0; i < input.length; i++) {
-              const s = Math.max(-1, Math.min(1, input[i]));
-              pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
-            }
-            geminiWs.send(JSON.stringify({
-              realtimeInput: {
-                mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }]
-              }
-            }));
-          };
-          source.connect(processor);
-          processor.connect(audioContext.destination);
-        };
-
-        geminiWs.onmessage = async function (event) {
-          const rawText = event.data instanceof Blob ? await event.data.text() : event.data;
-          const msg = JSON.parse(rawText);
-          if (msg.serverContent && msg.serverContent.interrupted && simliClient) {
-            try { simliClient.ClearBuffer(); } catch (e) {}
-          }
-          const parts = msg.serverContent && msg.serverContent.modelTurn && msg.serverContent.modelTurn.parts;
-          if (parts && simliClient) {
-            for (let i = 0; i < parts.length; i++) {
-              if (parts[i].inlineData && parts[i].inlineData.data) {
-                const pcm24 = base64ToInt16Array(parts[i].inlineData.data);
-                const pcm16 = downsample24to16(pcm24);
-                simliClient.sendAudioData(new Uint8Array(pcm16.buffer));
-              }
-            }
-          }
-        };
-
-        geminiWs.onerror = function () {
-          status.innerText = "Erro na ligação de voz Gemini Live.";
-        };
-
-        inicioChamadaTs = Date.now();
-        const timerEl = document.getElementById("timerChamada");
-        timerEl.classList.remove("hidden");
-        intervaloContador = setInterval(function () {
-          const restante = Math.max(0, saldoSegundos - Math.floor((Date.now() - inicioChamadaTs) / 1000));
-          timerEl.innerText = formatarTempo(restante);
-          document.getElementById("saldoBadge").innerText = formatarTempo(restante);
-          if (restante <= 0) window.terminarChamada();
-        }, 1000);
-
-        btnStart.classList.add("hidden");
-        btnStop.classList.remove("hidden");
-        status.innerText = "Em chamada com o Lukas — fala naturalmente!";
-      } catch (err) {
-        status.innerText = "Erro: " + err.message;
-        btnStart.disabled = false;
-        await window.terminarChamada(true);
-      }
-    };
-
-    window.terminarChamada = async function (manterErro) {
-      if (intervaloContador) { clearInterval(intervaloContador); intervaloContador = null; }
-      document.getElementById("timerChamada").classList.add("hidden");
-      if (geminiWs) { try { geminiWs.close(); } catch (e) {} geminiWs = null; }
-      if (simliClient) { try { simliClient.close(); } catch (e) {} simliClient = null; }
-      if (processor) { try { processor.disconnect(); } catch (e) {} processor = null; }
-      if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
-      if (audioContext) { try { audioContext.close(); } catch (e) {} audioContext = null; }
-
-      if (inicioChamadaTs && sessaoAtual) {
-        const segundosGastos = Math.max(1, Math.round((Date.now() - inicioChamadaTs) / 1000));
-        inicioChamadaTs = null;
-        try {
-          const resDesc = await fetch("/api/descontar", {
-            method: "POST",
-            headers: { "Authorization": "Bearer " + sessaoAtual.access_token, "Content-Type": "application/json" },
-            body: JSON.stringify({ segundos: segundosGastos })
-          });
-          const dadosDesc = await resDesc.json();
-          if (typeof dadosDesc.segundos_restantes === "number") saldoSegundos = dadosDesc.segundos_restantes;
-        } catch (e) {}
-      }
-      const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop");
-      btnStop.classList.add("hidden");
-      btnStart.classList.remove("hidden");
-      btnStart.disabled = false;
-      atualizarUIConta();
-      if (!manterErro && saldoSegundos >= 15) document.getElementById("status-text").innerText = "Chamada terminada. Saldo atualizado!";
-    };
-  </script>
-</body>
-</html>
-
