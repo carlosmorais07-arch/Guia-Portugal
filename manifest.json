@@ -1,0 +1,15 @@
+﻿{
+  "name": "Guia Portugal — Lukas",
+  "short_name": "Guia Portugal",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3ede4",
+  "theme_color": "#2c2520",
+  "icons": [
+    {
+      "src": "https://flaticon.com",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
