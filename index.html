@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
@@ -50,16 +50,18 @@
       <button id="btnLogout" class="btn-small hidden" onclick="terminarSessao()">Sair</button>
     </div>
   </header>
+
   <main>
     <div id="authSection" class="auth-card">
       <h2>Entrar no Guia Portugal</h2>
-      <p>Cria a tua conta gratuita e recebe <strong>2 minutos gratis</strong> para falar com o Lukas em tempo real.</p>
+      <p>Cria a tua conta gratuita e recebe <strong>2 minutos grátis</strong> para falar com o Lukas em tempo real.</p>
       <input type="email" id="emailInput" placeholder="O teu e-mail" autocomplete="email" />
-      <input type="password" id="passInput" placeholder="Palavra-passe (min. 6 caracteres)" autocomplete="current-password" />
+      <input type="password" id="passInput" placeholder="Palavra-passe (mín. 6 caracteres)" autocomplete="current-password" />
       <button type="button" class="btn-primary" onclick="fazerLogin()">Entrar</button>
-      <button type="button" class="btn-secondary" onclick="criarConta()">Criar Conta Gratis (+2 min)</button>
+      <button type="button" class="btn-secondary" onclick="criarConta()">Criar Conta Grátis (+2 min)</button>
       <p id="auth-msg"></p>
     </div>
+
     <div id="appSection" class="video-card hidden">
       <video id="simli-video" autoplay playsinline></video>
       <audio id="simli-audio" autoplay></audio>
@@ -68,22 +70,26 @@
         <p id="status-text">Carrega abaixo para iniciar uma videochamada fluida com o Lukas.</p>
         <button id="btnStart" class="btn-call" onclick="iniciarChamada()">Ligar ao Lukas</button>
         <button id="btnStop" class="btn-hangup hidden" onclick="terminarChamada()">Terminar Chamada</button>
-        <a id="btnRecarregar" href="#planos" class="btn-buy hidden" onclick="alert('Em breve: pagamento MB WAY / Cartao!')">Carregar +20 Minutos (9,99 EUR)</a>
+        <a id="btnRecarregar" href="#planos" class="btn-buy hidden" onclick="alert('Em breve: pagamento MB WAY / Cartão!')">Carregar +20 Minutos (9,99 €)</a>
       </div>
     </div>
   </main>
+
   <script>
     var SUPABASE_URL = "https://" + "msaoabjrbrioueteiaee.supabase.co";
     var SUPABASE_ANON_KEY = "sb_publishable_8zOSwZgB7OtgjwMg90UX1w_XLX69997";
     var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     var sessaoAtual = null, saldoSegundos = 0, deferredPrompt = null;
-    var simliClient = null, peerConnection = null, localStream = null, audioContext = null, inicioChamadaTs = null, intervaloContador = null;
+    var simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
+    var inicioChamadaTs = null, intervaloContador = null;
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(function () {});
     window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; document.getElementById("btnInstall").classList.remove("hidden"); });
     async function instalarApp() { if (!deferredPrompt) return; deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; document.getElementById("btnInstall").classList.add("hidden"); }
 
     function formatarTempo(seg) { var m = Math.floor(seg / 60), s = seg % 60; return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s; }
+
     function atualizarUIConta() {
       var badge = document.getElementById("saldoBadge");
       badge.innerText = formatarTempo(saldoSegundos); badge.classList.remove("hidden");
@@ -99,12 +105,14 @@
         document.getElementById("btnRecarregar").classList.add("hidden");
       }
     }
+
     async function carregarPerfil() {
       if (!sessaoAtual) return;
       var res = await sb.from("perfis").select("segundos_restantes").eq("id", sessaoAtual.user.id).single();
       if (res.data) saldoSegundos = res.data.segundos_restantes;
       atualizarUIConta();
     }
+
     sb.auth.onAuthStateChange(function (event, session) {
       sessaoAtual = session;
       if (session) carregarPerfil();
@@ -115,11 +123,13 @@
         document.getElementById("authSection").classList.remove("hidden");
       }
     });
+
     async function fazerLogin() {
       var msg = document.getElementById("auth-msg"); msg.innerText = "A entrar...";
       var res = await sb.auth.signInWithPassword({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passInput").value });
       msg.innerText = res.error ? res.error.message : "";
     }
+
     async function criarConta() {
       var msg = document.getElementById("auth-msg"); msg.innerText = "A criar conta...";
       var res = await sb.auth.signUp({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passInput").value });
@@ -127,13 +137,18 @@
       else if (!res.data.session) { msg.style.color = "#2e5a44"; msg.innerText = "Conta criada! Verifica o e-mail."; }
       else msg.innerText = "";
     }
+
     async function terminarSessao() { await terminarChamada(true); await sb.auth.signOut(); }
 
-    async function iniciarChamada() {
-      if (!sessaoAtual) return;
-      var btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), status = document.getElementById("status-text");
-      btnStart.disabled = true; status.innerText = "A verificar saldo e a ligar ao Lukas...";
-      try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    function arrayBufferToBase64(buffer) {
+      var binary = "", bytes = new Uint8Array(buffer);
+      for (var i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
 
+    function base64ToInt16Array(base64) {
+      var binary = atob(base64), bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new Int16Array(bytes.buffer);
+    }
 
