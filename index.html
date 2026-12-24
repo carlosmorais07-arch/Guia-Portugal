@@ -246,7 +246,7 @@
 
           audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
           const source = audioContext.createMediaStreamSource(localStream);
-          processor = audioContext.createScriptProcessor(2048, 1, 1);
+          processor = audioContext.createScriptProcessor(1024, 1, 1);
           processor.onaudioprocess = function (e) {
             if (!geminiWs || geminiWs.readyState !== WebSocket.OPEN) return;
             const input = e.inputBuffer.getChannelData(0), pcm16 = new Int16Array(input.length);
@@ -271,11 +271,19 @@
           if (!sc) return;
                     if (sc.interrupted && simliClient) { try { simliClient.ClearBuffer(); } catch (e) {} textoLegendaAtual = ""; }
           if (sc.turnComplete) textoLegendaAtual = "";
-          if (sc.outputTranscription && sc.outputTranscription.text) {
-            textoLegendaAtual += sc.outputTranscription.text;
-            const capBox = document.getElementById("liveCaptions"); capBox.innerText = textoLegendaAtual.trim();
-            if (legendasAtivas) { capBox.classList.remove("hidden"); capBox.scrollTop = capBox.scrollHeight; }
-          }
+         if (sc.outputTranscription && sc.outputTranscription.text) {
+  const pedacoTexto = sc.outputTranscription.text;
+  setTimeout(function () {
+    textoLegendaAtual += pedacoTexto;
+    const capBox = document.getElementById("liveCaptions");
+    capBox.innerText = textoLegendaAtual.trim();
+    if (legendasAtivas) {
+      capBox.classList.remove("hidden");
+      capBox.scrollTop = capBox.scrollHeight;
+    }
+  }, 350);
+}
+
           const parts = sc.modelTurn && sc.modelTurn.parts;
           if (parts && simliClient) {
             for (let i = 0; i < parts.length; i++) {
