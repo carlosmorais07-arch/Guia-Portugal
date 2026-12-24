@@ -5,10 +5,11 @@
   "display": "standalone",
   "background_color": "#f3ede4",
   "theme_color": "#2c2520",
-   "icons": [
+  "icons": [
     {
       "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }
   ]
+}
