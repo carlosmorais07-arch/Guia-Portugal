@@ -410,9 +410,13 @@
             const textoVisivel = textoLegendaAtual.trim();
             setTimeout(function () {
               const capBox = document.getElementById("liveCaptions"); capBox.innerText = textoVisivel;
-if (legendasAtivas && textoVisivel && geminiWs) {
+              if (legendasAtivas && textoVisivel && geminiWs) {
+                capBox.classList.remove("hidden");
+                capBox.scrollTop = capBox.scrollHeight;
+              }
             }, 350);
           }
+
           const parts = sc.modelTurn && sc.modelTurn.parts;
           if (parts && simliClient) {
             for (let i = 0; i < parts.length; i++) {
