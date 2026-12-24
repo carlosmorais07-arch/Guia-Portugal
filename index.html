@@ -338,9 +338,8 @@
           const msg = JSON.parse(rawText), sc = msg.serverContent;
 
           if (msg.setupComplete && geminiWs && geminiWs.readyState === WebSocket.OPEN) {
-            geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "Ola Lukas! Cumprimenta-me de forma breve e diz que estas pronto para ajudar sobre Portugal ou ler documentos." }] }], turnComplete: true } }));
-          }
-          if (!sc) return;
+            geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "Olá Lukas! Cumprimenta-me em português de Portugal (PT-PT) de forma breve e diz que estás pronto para ajudar." }] }], turnComplete: true } }));
+
 
           if (sc.interrupted && simliClient) { try { simliClient.ClearBuffer(); } catch (e) {} textoLegendaAtual = ""; }
           if (sc.turnComplete) {
