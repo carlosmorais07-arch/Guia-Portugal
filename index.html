@@ -376,7 +376,7 @@
             }, 350);
           }
 
-          const parts = sc.modelTurn && sc.modelTurn.parts;
+                   const parts = sc.modelTurn && sc.modelTurn.parts;
           if (parts && simliClient) {
             for (let i = 0; i < parts.length; i++) {
               if (parts[i].inlineData && parts[i].inlineData.data) {
@@ -387,7 +387,9 @@
           }
         };
 
-        geminiWs.onclose = function (ev) { if (ev.code !== 1000) status.innerText = "Voz desligada (" + ev.code + "): " + (ev.reason || "Verifica chave/modelo Gemini"); };
+        geminiWs.onclose = function (ev) {
+          if (ev.code !== 1000) status.innerText = "Voz desligada (" + ev.code + "): " + (ev.reason || "Verifica chave/modelo Gemini");
+        };
 
         inicioChamadaTs = Date.now();
         const timerEl = document.getElementById("timerChamada"); timerEl.classList.remove("hidden");
