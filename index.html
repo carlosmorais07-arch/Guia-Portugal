@@ -205,8 +205,9 @@
       const btnRec = document.getElementById("btnRecarregar");
       if (btnRec) btnRec.innerText = "+20 Min (" + cfg.moeda + ")";
     };
+     let sessaoAtual = null, saldoSegundos = 0, simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
     window.mudarPais(paisAtual);
-    let sessaoAtual = null, saldoSegundos = 0, simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
+    
     let docStream = null, intervaloFramesDoc = null, inicioChamadaTs = null, intervaloContador = null;
     let legendasAtivas = true, textoLegendaAtual = "", historicoConversa = new Array();
 
