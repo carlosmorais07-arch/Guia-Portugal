@@ -421,7 +421,11 @@
       }
     };
 
-       window.terminarChamada = async function (manterErro) {
+         window.terminarChamada = async function (manterErro) {
+      const vidEl = document.getElementById("simli-video"), audEl = document.getElementById("simli-audio");
+      if (vidEl) { vidEl.pause(); vidEl.srcObject = null; }
+      if (audEl) { audEl.pause(); audEl.srcObject = null; }
+
       desligarCamaraDoc();
       if (textoLegendaAtual.trim()) { historicoConversa.push("Lukas: " + textoLegendaAtual.trim()); textoLegendaAtual = ""; }
       document.getElementById("liveCaptions").classList.add("hidden");
@@ -431,7 +435,10 @@
       const oldWs = geminiWs; geminiWs = null;
       const oldSimli = simliClient; simliClient = null;
       if (oldWs) { try { oldWs.close(); } catch (e) {} }
-      if (oldSimli) { try { await oldSimli.close(); } catch (e) {} }
+      if (oldSimli) {
+        try { oldSimli.ClearBuffer(); } catch (e) {}
+        try { await oldSimli.close(); } catch (e) {}
+      }
 
       if (processor) { try { processor.disconnect(); } catch (e) {} processor = null; }
       if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
