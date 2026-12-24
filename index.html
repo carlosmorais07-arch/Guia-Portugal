@@ -334,10 +334,11 @@
         const dados = await res.json();
         if (!res.ok) throw new Error(dados.error || "Error");
 
-        const simliCdnUrl = "https://" + "cdn." + "jsdelivr.net/npm/simli-client@3.2.0/+esm";
+                const simliCdnUrl = "https://" + "cdn." + "jsdelivr.net/npm/simli-client@latest/+esm";
         const mod = await import(simliCdnUrl);
-       simliClient = new mod.SimliClient(dados.simli_token, document.getElementById("simli-video"), document.getElementById("simli-audio"));
-await simliClient.start();
+        simliClient = new mod.SimliClient(dados.simli_token, document.getElementById("simli-video"), document.getElementById("simli-audio"));
+        await new Promise((r) => setTimeout(r, 1200));
+        await simliClient.start();
 
         await new Promise((r) => setTimeout(r, 800));
 
