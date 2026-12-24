@@ -340,15 +340,21 @@
         const dados = await res.json();
         if (!res.ok) throw new Error(dados.error || "Error");
 
-                       const vidEl = document.getElementById("simli-video"), audEl = document.getElementById("simli-audio");
+                              let usarAudioDireto = false;
+        const vidEl = document.getElementById("simli-video"), audEl = document.getElementById("simli-audio");
         vidEl.srcObject = null; audEl.srcObject = null;
-        const simliCdnUrl = "https://" + "cdn." + "jsdelivr.net/npm/simli-client@3.2.0/+esm";
-        const mod = await import(simliCdnUrl);
-                  simliClient = new mod.SimliClient(dados.simli_token, vidEl, audEl, null);
-          simliClient.on("disconnected", () => { usarAudioDireto = true; });
-          simliClient.on("failed", () => { usarAudioDireto = true; });
-
-       simliClient.start().catch(() => { usarAudioDireto = true; });
+        vidEl.onplaying = function () { document.getElementById("lukasCapa").classList.add("hidden"); };
+        try {
+          const simliCdnUrl = "https://" + "cdn." + "jsdelivr.net/npm/simli-client@3.2.0/+esm";
+          const mod = await import(simliCdnUrl);
+          simliClient = new mod.SimliClient(dados.simli_token, vidEl, audEl, null);
+          simliClient.on("disconnected", () => { usarAudioDireto = true; simliClient = null; });
+          simliClient.on("failed", () => { usarAudioDireto = true; simliClient = null; });
+          simliClient.start().catch(() => { usarAudioDireto = true; simliClient = null; });
+        } catch (simliErr) {
+          simliClient = null;
+          usarAudioDireto = true;
+        }
 
 
 
