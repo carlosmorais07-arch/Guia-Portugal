@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#2c2520" />
   <link rel="manifest" href="/manifest.json" />
-  <title>Guia Portugal — Consultor Autónomo</title>
+  <title>PT Assist — Consultor Autónomo</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: #f3ede4; color: #2c2520; display: flex; flex-direction: column; min-height: 100vh; }
-    header { background: #f9f6f0; border-bottom: 1px solid #e2d9cc; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    header { background: #f9f6f0; border-bottom: 1px solid #e2d9cc; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
     .logo-badge { background: #2c2520; color: #fff; font-weight: 700; padding: 8px 10px; border-radius: 10px; font-size: 14px; }
-    .brand-text h1 { font-size: 16px; }
+    .brand-text h1 { font-size: 15px; }
     .brand-text p { font-size: 11px; color: #7a6f64; }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
-    .saldo-badge { background: #2e5a44; color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-    .btn-small { background: #efe7db; border: 1px solid #d8ccbc; padding: 6px 11px; border-radius: 16px; font-size: 12px; font-weight: 600; cursor: pointer; color: #2c2520; }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .saldo-badge { background: #2e5a44; color: #fff; padding: 6px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+    .btn-small { background: #efe7db; border: 1px solid #d8ccbc; padding: 6px 9px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; color: #2c2520; }
     .hidden { display: none !important; }
     main { flex: 1; max-width: 480px; width: 100%; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
     .auth-card { width: 100%; background: #fffcf7; border: 1px solid #e2d9cc; border-radius: 22px; padding: 28px 22px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 14px; }
@@ -26,17 +26,14 @@
     .btn-primary { background: #2e5a44; color: #fff; border: none; padding: 13px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; }
     .btn-secondary { background: transparent; color: #2e5a44; border: 1px solid #2e5a44; padding: 11px; border-radius: 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
     #auth-msg { font-size: 12px; text-align: center; font-weight: 600; color: #b71c1c; }
-
     .video-card { width: 100%; background: #141414; border-radius: 24px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.22); position: relative; aspect-ratio: 9 / 14; max-height: 76vh; }
     #simli-video { width: 100%; height: 100%; object-fit: cover; display: block; background: #000; }
     .doc-cam-box { position: absolute; top: 14px; left: 14px; width: 130px; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; border: 2px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.6); background: #000; z-index: 10; }
     #doc-video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .doc-cam-tag { position: absolute; bottom: 0; inset-x: 0; background: rgba(46, 90, 68, 0.9); color: #fff; font-size: 10px; font-weight: 700; text-align: center; padding: 3px 4px; }
-
     .overlay-top { position: absolute; top: 14px; right: 14px; background: rgba(0,0,0,0.65); color: #fff; padding: 6px 12px; border-radius: 16px; font-size: 12px; font-weight: 700; z-index: 10; }
     .overlay-bottom { position: absolute; inset: auto 0 0 0; padding: 16px; background: linear-gradient(transparent, rgba(0,0,0,0.94)); display: flex; flex-direction: column; align-items: center; gap: 10px; z-index: 10; }
     .captions-box { width: 100%; background: rgba(0, 0, 0, 0.42); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.18); color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); font-size: 16px; font-weight: 600; line-height: 1.4; padding: 10px 14px; border-radius: 14px; text-align: center; max-height: 115px; overflow-y: auto; }
-
     #status-text { color: #d8d8d8; font-size: 12px; text-align: center; }
     .call-controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
     .btn-call { background: #2e7d32; color: #fff; border: none; padding: 14px 26px; border-radius: 30px; font-size: 15px; font-weight: 700; cursor: pointer; }
@@ -47,69 +44,43 @@
     .btn-cc.ativo { background: #2e5a44; border-color: #81c784; }
     .btn-hangup { background: #d32f2f; color: #fff; border: none; padding: 11px 18px; border-radius: 26px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .btn-buy { background: #f57c00; color: #fff; border: none; padding: 12px 22px; border-radius: 24px; font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none; }
-
-    /* Cartão de Resumo e Portais Oficiais */
     .resumo-card { width: 100%; background: #fffcf7; border: 1px solid #d8ccbc; border-radius: 20px; padding: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 12px; }
     .resumo-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ebe2d5; padding-bottom: 8px; }
     .resumo-header h3 { font-size: 16px; color: #2c2520; }
     .resumo-texto { font-size: 13px; color: #4a413a; line-height: 1.5; max-height: 180px; overflow-y: auto; white-space: pre-line; background: #f7f2ea; padding: 12px; border-radius: 12px; }
     .links-grid { display: flex; flex-wrap: wrap; gap: 8px; }
     .link-chip { background: #2e5a44; color: #fff; text-decoration: none; font-size: 12px; font-weight: 600; padding: 7px 12px; border-radius: 14px; }
-    .resumo-acoes { display: flex; gap: 8px; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <div id="logoBadge" class="logo-badge">PT</div>
-      <div class="brand-text">
-        <h1 id="appTitle">PT Assist</h1>
-        <p id="appSubtitle">Lukas • Consultor Autónomo</p>
-      </div>
+      <div class="brand-text"><h1 id="appTitle">PT Assist</h1><p>Lukas • Consultor Autónomo</p></div>
     </div>
     <div class="header-actions">
       <select id="paisSelect" class="btn-small" onchange="mudarPais(this.value)" aria-label="País">
-        <option value="PT">🇵🇹 PT</option>
-        <option value="IT">🇮🇹 IT</option>
-        <option value="UK">🇬🇧 UK</option>
-        <option value="ES">🇪🇸 ES</option>
-        <option value="FR">🇫🇷 FR</option>
-        <option value="DE">🇩🇪 DE</option>
+        <option value="PT">🇵🇹 PT</option><option value="IT">🇮🇹 IT</option><option value="UK">🇬🇧 UK</option>
+        <option value="ES">🇪🇸 ES</option><option value="FR">🇫🇷 FR</option><option value="DE">🇩🇪 DE</option>
       </select>
       <span id="saldoBadge" class="saldo-badge hidden">00:00</span>
       <button id="btnLogout" class="btn-small hidden" onclick="terminarSessao()">Sair</button>
     </div>
   </header>
-
-    <div class="brand">
-      <div class="logo-badge">PT</div>
-      <div class="brand-text"><h1>Guia Portugal</h1><p>Lukas • Consultor Autónomo PT</p></div>
-    </div>
-    <div class="header-actions">
-      <span id="saldoBadge" class="saldo-badge hidden">00:00</span>
-      <button id="btnInstall" class="btn-small hidden" onclick="instalarApp()">Instalar</button>
-      <button id="btnLogout" class="btn-small hidden" onclick="terminarSessao()">Sair</button>
-    </div>
-  </header>
-
   <main>
     <div id="authSection" class="auth-card">
-      <h2>Entrar no Guia Portugal</h2>
-      <p>Cria a tua conta gratuita e recebe <strong>2 minutos grátis</strong> para falar com o Lukas sobre Portugal e ler documentos.</p>
+      <h2 id="authTitle">Entrar no PT Assist</h2>
+      <p>Cria a tua conta gratuita e recebe <strong>2 minutos grátis</strong> para falar com o Lukas e ler documentos pela câmara.</p>
       <input type="email" id="emailInput" placeholder="O teu e-mail" autocomplete="email" />
       <input type="password" id="passInput" placeholder="Palavra-passe (mín. 6 caracteres)" autocomplete="current-password" />
       <button type="button" class="btn-primary" onclick="fazerLogin()">Entrar</button>
       <button type="button" class="btn-secondary" onclick="criarConta()">Criar Conta Grátis (+2 min)</button>
       <p id="auth-msg"></p>
     </div>
-
     <div id="appSection" class="video-card hidden">
       <video id="simli-video" autoplay playsinline></video>
       <audio id="simli-audio" autoplay></audio>
-      <div id="docCamBox" class="doc-cam-box hidden">
-        <video id="doc-video" autoplay playsinline muted></video>
-        <div class="doc-cam-tag">A ler documento...</div>
-      </div>
+      <div id="docCamBox" class="doc-cam-box hidden"><video id="doc-video" autoplay playsinline muted></video><div class="doc-cam-tag">A ler documento...</div></div>
       <canvas id="docCanvas" class="hidden"></canvas>
       <div id="timerChamada" class="overlay-top hidden">00:00</div>
       <div class="overlay-bottom">
@@ -124,59 +95,28 @@
         <a id="btnRecarregar" href="#planos" class="btn-buy hidden" onclick="alert('Em breve: pagamento MB WAY / Cartão!')">Carregar +20 Minutos (9,99 €)</a>
       </div>
     </div>
-
-    <!-- Cartão de Resumo Pós-Chamada -->
     <div id="resumoSection" class="resumo-card hidden">
-      <div class="resumo-header">
-        <h3>📋 Resumo da Consulta com o Lukas</h3>
-        <button class="btn-small" onclick="document.getElementById('resumoSection').classList.add('hidden')">Fechar</button>
-      </div>
+      <div class="resumo-header"><h3>📋 Resumo da Consulta</h3><button class="btn-small" onclick="document.getElementById('resumoSection').classList.add('hidden')">Fechar</button></div>
       <div id="resumoTexto" class="resumo-texto"></div>
-      <p style="font-size:12px; font-weight:700; color:#6e6359;">Portais Oficiais em Portugal:</p>
+      <p style="font-size:12px; font-weight:700; color:#6e6359;">Portais Oficiais:</p>
       <div id="linksOficiais" class="links-grid"></div>
-      <div class="resumo-acoes">
-        <button class="btn-primary" style="flex:1; padding:10px; font-size:13px;" onclick="copiarResumo()">📋 Copiar Resumo</button>
-      </div>
+      <button class="btn-primary" style="padding:10px; font-size:13px;" onclick="copiarResumo()">📋 Copiar Resumo</button>
     </div>
   </main>
   <script type="module">
     const supaModUrl = "https://" + "cdn." + "jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
     const { createClient } = await import(supaModUrl);
-
     const SUPABASE_URL = "https://" + "msaoabjrbrioueteiaee." + "supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_8zOSwZgB7OtgjwMg90UX1w_XLX69997";
     const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
     const PAISES = {
-      PT: {
-        sigla: "PT", nome: "PT Assist", pais: "Portugal", moeda: "9,99 €", idioma: "Português de Portugal (PT-PT)",
-        saudacao: "Olá Lukas! Cumprimenta-me em português de Portugal de forma breve e diz que estás pronto para ajudar sobre Portugal ou ler documentos.",
-        entidades: "AIMA, Finanças (AT), Segurança Social, SNS, contratos e serviços públicos em Portugal"
-      },
-      IT: {
-        sigla: "IT", nome: "IT Assist", pais: "Itália", moeda: "9,99 €", idioma: "Italiano",
-        saudacao: "Ciao Lukas! Salutami brevemente in italiano e dimmi che sei pronto ad aiutare con i servizi e i documenti in Italia.",
-        entidades: "Agenzia delle Entrate, INPS, Questura (Permesso di Soggiorno), Servizio Sanitario Nazionale (SSN) e servizi pubblici in Italia"
-      },
-      UK: {
-        sigla: "UK", nome: "UK Assist", pais: "Reino Unido", moeda: "£8.99", idioma: "Inglês Britânico (UK English)",
-        saudacao: "Hello Lukas! Greet me briefly in British English and let me know you are ready to help with UK public services and documents.",
-        entidades: "HMRC, NHS, Home Office (UKVI), Universal Credit, Council Tax and UK public services"
-      },
-      ES: {
-        sigla: "ES", nome: "ES Assist", pais: "Espanha", moeda: "9,99 €", idioma: "Espanhol de Espanha",
-        saudacao: "¡Hola Lukas! Salúdame brevemente en español y dime que estás listo para ayudar con trámites y documentos en España.",
-        entidades: "Agencia Tributaria (Hacienda), Seguridad Social, Extranjería (NIE/TIE), SEPE y servicios públicos en España"
-      },
-      FR: {
-        sigla: "FR", nome: "FR Assist", pais: "França", moeda: "9,99 €", idioma: "Francês",
-        saudacao: "Bonjour Lukas ! Salue-moi brièvement en français et dis-moi que tu es prêt à m'aider avec les démarches et documents en France.",
-        entidades: "Impôts (DGFiP), CAF, Ameli (Assurance Maladie), Préfecture (Titre de séjour) et services publics en France"
-      },
-      DE: {
-        sigla: "DE", nome: "DE Assist", pais: "Alemanha", moeda: "9,99 €", idioma: "Alemão",
-        saudacao: "Hallo Lukas! Begrüße mich kurz auf Deutsch und sag mir, dass du bereit bist, bei Behörden und Dokumenten in Deutschland zu helfen.",
-        entidades: "Finanzamt (ELSTER), Bürgeramt, Ausländerbehörde, Krankenkasse und Behörden in Deutschland"
-      }
+      PT: { sigla: "PT", nome: "PT Assist", pais: "Portugal", moeda: "9,99 €", idioma: "Português de Portugal (PT-PT)", saudacao: "Olá Lukas! Cumprimenta-me em português de Portugal de forma breve.", entidades: "AIMA, Finanças, Segurança Social, SNS e serviços em Portugal", portal: { nome: "Portal gov.pt", url: "https://www.gov.pt" } },
+      IT: { sigla: "IT", nome: "IT Assist", pais: "Itália", moeda: "9,99 €", idioma: "Italiano", saudacao: "Ciao Lukas! Salutami brevemente in italiano.", entidades: "Agenzia delle Entrate, INPS, Questura, SSN e servizi in Italia", portal: { nome: "Governo.it", url: "https://www.governo.it" } },
+      UK: { sigla: "UK", nome: "UK Assist", pais: "Reino Unido", moeda: "£8.99", idioma: "Inglês Britânico (UK English)", saudacao: "Hello Lukas! Greet me briefly in British English.", entidades: "HMRC, NHS, Home Office, Universal Credit and UK services", portal: { nome: "GOV.UK", url: "https://www.gov.uk" } },
+      ES: { sigla: "ES", nome: "ES Assist", pais: "Espanha", moeda: "9,99 €", idioma: "Espanhol de Espanha", saudacao: "¡Hola Lukas! Salúdame brevemente en español.", entidades: "Hacienda, Seguridad Social, Extranjería y servicios en España", portal: { nome: "Administración.gob.es", url: "https://administracion.gob.es" } },
+      FR: { sigla: "FR", nome: "FR Assist", pais: "França", moeda: "9,99 €", idioma: "Francês", saudacao: "Bonjour Lukas ! Salue-moi brièvement en français.", entidades: "Impôts, CAF, Ameli, Préfecture et services en France", portal: { nome: "Service-Public.fr", url: "https://service-public.fr" } },
+      DE: { sigla: "DE", nome: "DE Assist", pais: "Alemanha", moeda: "9,99 €", idioma: "Alemão", saudacao: "Hallo Lukas! Begrüße mich kurz auf Deutsch.", entidades: "Finanzamt, Bürgeramt, Ausländerbehörde und Behörden in Deutschland", portal: { nome: "Bund.de", url: "https://bund.de" } }
     };
 
     const host = window.location.hostname.toLowerCase();
@@ -188,14 +128,14 @@
       document.getElementById("paisSelect").value = paisAtual;
       document.getElementById("logoBadge").innerText = cfg.sigla;
       document.getElementById("appTitle").innerText = cfg.nome;
+      document.getElementById("authTitle").innerText = "Entrar no " + cfg.nome;
       document.title = cfg.nome + " — Consultor Autónomo";
       const btnRec = document.getElementById("btnRecarregar");
       if (btnRec) btnRec.innerText = "Carregar +20 Minutos (" + cfg.moeda + ")";
     };
     window.mudarPais(paisAtual);
 
-    let sessaoAtual = null, saldoSegundos = 0;
-    let simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
+    let sessaoAtual = null, saldoSegundos = 0, simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
     let docStream = null, intervaloFramesDoc = null, inicioChamadaTs = null, intervaloContador = null;
     let legendasAtivas = true, textoLegendaAtual = "", historicoConversa = [];
 
@@ -203,51 +143,19 @@
       legendasAtivas = !legendasAtivas;
       const btn = document.getElementById("btnCC"), box = document.getElementById("liveCaptions");
       btn.classList.toggle("ativo", legendasAtivas);
-      if (legendasAtivas && textoLegendaAtual) box.classList.remove("hidden");
-      else box.classList.add("hidden");
+      if (legendasAtivas && textoLegendaAtual) box.classList.remove("hidden"); else box.classList.add("hidden");
     };
 
     window.copiarResumo = function () {
-      const txt = document.getElementById("resumoTexto").innerText;
-      navigator.clipboard.writeText("Resumo Guia Portugal (Lukas):\n\n" + txt);
-      alert("Resumo copiado para a área de transferência!");
+      navigator.clipboard.writeText("Resumo " + PAISES[paisAtual].nome + ":\n\n" + document.getElementById("resumoTexto").innerText);
+      alert("Resumo copiado!");
     };
 
     function gerarCartaoResumo() {
       if (historicoConversa.length === 0) return;
-      const textoCompleto = historicoConversa.join("\n\n");
-      document.getElementById("resumoTexto").innerText = textoCompleto;
-
-      const tLow = textoCompleto.toLowerCase();
-      const linksBox = document.getElementById("linksOficiais");
-      linksBox.innerHTML = "";
-
-      const portais = [
-        { kw: ["finanças", "irs", "imi", "nif", "autoridade tributária", "fatura", "imposto"], nome: "Portal das Finanças", url: "https://portaldasfinancas.gov.pt" },
-        { kw: ["segurança social", "pensão", "subsídio", "desemprego", "abono", "niss"], nome: "Segurança Social Direta", url: "https://seg-social.pt" },
-        { kw: ["aima", "residência", "visto", "passaporte", "imigração", "estrangeiro"], nome: "Portal AIMA", url: "https://aima.gov.pt" },
-        { kw: ["saúde", "sns", "hospital", "centro de saúde", "receita", "médico"], nome: "SNS 24", url: "https://sns24.gov.pt" },
-        { kw: ["cartão de cidadão", "morada", "registo", "empresa", "câmara"], nome: "Portal gov.pt", url: "https://www.gov.pt" }
-      ];
-
-      let adicionados = 0;
-      portais.forEach(function (p) {
-        if (p.kw.some((k) => tLow.includes(k))) {
-          const a = document.createElement("a");
-          a.href = p.url; a.target = "_blank"; a.rel = "noopener"; a.className = "link-chip";
-          a.innerText = "🔗 " + p.nome;
-          linksBox.appendChild(a);
-          adicionados++;
-        }
-      });
-
-      if (adicionados === 0) {
-        const a = document.createElement("a");
-        a.href = "https://www.gov.pt"; a.target = "_blank"; a.rel = "noopener"; a.className = "link-chip";
-        a.innerText = "🔗 Serviços Públicos (gov.pt)";
-        linksBox.appendChild(a);
-      }
-
+      document.getElementById("resumoTexto").innerText = historicoConversa.join("\n\n");
+      const linksBox = document.getElementById("linksOficiais"), cfg = PAISES[paisAtual];
+      linksBox.innerHTML = "<a href='" + cfg.portal.url + "' target='_blank' rel='noopener' class='link-chip'>🔗 " + cfg.portal.nome + "</a>";
       document.getElementById("resumoSection").classList.remove("hidden");
     }
 
@@ -263,12 +171,10 @@
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("appSection").classList.remove("hidden");
       if (saldoSegundos < 15) {
-        document.getElementById("btnStart").classList.add("hidden");
-        document.getElementById("btnRecarregar").classList.remove("hidden");
+        document.getElementById("btnStart").classList.add("hidden"); document.getElementById("btnRecarregar").classList.remove("hidden");
         document.getElementById("status-text").innerText = "O teu saldo terminou. Recarrega para continuar.";
       } else {
-        document.getElementById("btnStart").classList.remove("hidden");
-        document.getElementById("btnRecarregar").classList.add("hidden");
+        document.getElementById("btnStart").classList.remove("hidden"); document.getElementById("btnRecarregar").classList.add("hidden");
       }
     }
 
@@ -283,10 +189,8 @@
       sessaoAtual = session;
       if (session) carregarPerfil();
       else {
-        document.getElementById("saldoBadge").classList.add("hidden");
-        document.getElementById("btnLogout").classList.add("hidden");
-        document.getElementById("appSection").classList.add("hidden");
-        document.getElementById("authSection").classList.remove("hidden");
+        document.getElementById("saldoBadge").classList.add("hidden"); document.getElementById("btnLogout").classList.add("hidden");
+        document.getElementById("appSection").classList.add("hidden"); document.getElementById("authSection").classList.remove("hidden");
       }
     });
 
@@ -303,7 +207,6 @@
     };
 
     window.terminarSessao = async function () { await window.terminarChamada(true); await sb.auth.signOut(); };
-
     function arrayBufferToBase64(buffer) {
       let binary = "", bytes = new Uint8Array(buffer);
       for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
@@ -352,15 +255,13 @@
       } catch (err) { document.getElementById("status-text").innerText = "Erro na câmara: " + err.message; }
     };
 
-          window.iniciarChamada = async function () {
+    window.iniciarChamada = async function () {
       if (!sessaoAtual) return;
       const cfg = PAISES[paisAtual];
       document.getElementById("resumoSection").classList.add("hidden");
-      historicoConversa = [];
-      textoLegendaAtual = "";
+      historicoConversa = []; textoLegendaAtual = "";
       const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), btnCam = document.getElementById("btnCam"), btnCC = document.getElementById("btnCC"), status = document.getElementById("status-text");
-      btnStart.disabled = true;
-      status.innerText = "A ligar ao Lukas (" + cfg.nome + ")...";
+      btnStart.disabled = true; status.innerText = "A ligar ao Lukas (" + cfg.nome + ")...";
 
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -374,8 +275,7 @@
         await simliClient.start();
 
         const keepAliveSimli = setInterval(function () {
-          if (simliClient) { try { simliClient.sendAudioData(new Uint8Array(640)); } catch (e) {} }
-          else clearInterval(keepAliveSimli);
+          if (simliClient) { try { simliClient.sendAudioData(new Uint8Array(640)); } catch (e) {} } else clearInterval(keepAliveSimli);
         }, 10000);
 
         const wsHost = "generativelanguage." + "googleapis.com";
@@ -384,7 +284,6 @@
 
         geminiWs.onopen = function () {
           const instrucao = "IDIOMA: Por defeito fala e escreve sempre em " + cfg.idioma + "; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, consultor especialista exclusivamente sobre " + cfg.pais + " (" + cfg.entidades + "). Responde apenas sobre assuntos relacionados com " + cfg.pais + ". Usa a pesquisa Google para confirmar prazos ou valores atuais. Quando vires um documento pela câmara, identifica a entidade de " + cfg.pais + ", resume o assunto e indica os passos práticos a seguir.";
-
           geminiWs.send(JSON.stringify({
             setup: {
               model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
@@ -394,32 +293,25 @@
               systemInstruction: { parts: [{ text: instrucao }] }
             }
           }));
-
           audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
           const source = audioContext.createMediaStreamSource(localStream);
           processor = audioContext.createScriptProcessor(1024, 1, 1);
           processor.onaudioprocess = function (e) {
             if (!geminiWs || geminiWs.readyState !== WebSocket.OPEN) return;
             const input = e.inputBuffer.getChannelData(0), pcm16 = new Int16Array(input.length);
-            for (let i = 0; i < input.length; i++) {
-              const s = Math.max(-1, Math.min(1, input[i]));
-              pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
-            }
+            for (let i = 0; i < input.length; i++) { const s = Math.max(-1, Math.min(1, input[i])); pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF; }
             geminiWs.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }] } }));
           };
-          source.connect(processor);
-          processor.connect(audioContext.destination);
+          source.connect(processor); processor.connect(audioContext.destination);
         };
 
         geminiWs.onmessage = async function (event) {
           const rawText = event.data instanceof Blob ? await event.data.text() : event.data;
           const msg = JSON.parse(rawText), sc = msg.serverContent;
-
           if (msg.setupComplete && geminiWs && geminiWs.readyState === WebSocket.OPEN) {
             geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: cfg.saudacao }] }], turnComplete: true } }));
           }
           if (!sc) return;
-
           if (sc.groundingMetadata) status.innerText = "🔍 Lukas consultou informação atualizada em " + cfg.pais + "...";
           if (sc.interrupted && simliClient) { try { simliClient.ClearBuffer(); } catch (e) {} textoLegendaAtual = ""; }
           if (sc.turnComplete) {
@@ -427,16 +319,11 @@
             textoLegendaAtual = "";
           }
           if (sc.outputTranscription && sc.outputTranscription.text) {
-            const pedaco = sc.outputTranscription.text;
-            textoLegendaAtual += pedaco;
+            textoLegendaAtual += sc.outputTranscription.text;
             const textoVisivel = textoLegendaAtual.trim();
             setTimeout(function () {
-              const capBox = document.getElementById("liveCaptions");
-              capBox.innerText = textoVisivel;
-              if (legendasAtivas && textoVisivel) {
-                capBox.classList.remove("hidden");
-                capBox.scrollTop = capBox.scrollHeight;
-              }
+              const capBox = document.getElementById("liveCaptions"); capBox.innerText = textoVisivel;
+              if (legendasAtivas && textoVisivel) { capBox.classList.remove("hidden"); capBox.scrollTop = capBox.scrollHeight; }
             }, 350);
           }
           const parts = sc.modelTurn && sc.modelTurn.parts;
@@ -450,32 +337,22 @@
           }
         };
 
-        geminiWs.onclose = function (ev) {
-          if (ev.code !== 1000) status.innerText = "Voz desligada (" + ev.code + "): " + (ev.reason || "Verifica chave/modelo Gemini");
-        };
+        geminiWs.onclose = function (ev) { if (ev.code !== 1000) status.innerText = "Voz desligada (" + ev.code + "): " + (ev.reason || "Verifica chave/modelo Gemini"); };
 
         inicioChamadaTs = Date.now();
-        const timerEl = document.getElementById("timerChamada");
-        timerEl.classList.remove("hidden");
+        const timerEl = document.getElementById("timerChamada"); timerEl.classList.remove("hidden");
         intervaloContador = setInterval(function () {
           const restante = Math.max(0, saldoSegundos - Math.floor((Date.now() - inicioChamadaTs) / 1000));
-          timerEl.innerText = formatarTempo(restante);
-          document.getElementById("saldoBadge").innerText = formatarTempo(restante);
+          timerEl.innerText = formatarTempo(restante); document.getElementById("saldoBadge").innerText = formatarTempo(restante);
           if (restante <= 0) window.terminarChamada();
         }, 1000);
 
-        btnStart.classList.add("hidden");
-        btnCam.classList.remove("hidden");
-        btnCC.classList.remove("hidden");
-        btnStop.classList.remove("hidden");
+        btnStart.classList.add("hidden"); btnCam.classList.remove("hidden"); btnCC.classList.remove("hidden"); btnStop.classList.remove("hidden");
         status.innerText = "Em chamada (" + cfg.nome + ")! Fala ou mostra um documento.";
       } catch (err) {
-        status.innerText = "Erro: " + err.message;
-        btnStart.disabled = false;
-        await window.terminarChamada(true);
+        status.innerText = "Erro: " + err.message; btnStart.disabled = false; await window.terminarChamada(true);
       }
     };
-
 
     window.terminarChamada = async function (manterErro) {
       desligarCamaraDoc();
@@ -484,7 +361,7 @@
       if (intervaloContador) { clearInterval(intervaloContador); intervaloContador = null; }
       document.getElementById("timerChamada").classList.add("hidden");
       if (geminiWs) { try { geminiWs.close(); } catch (e) {} geminiWs = null; }
-      if (simliClient) { try { simliClient.close(); } catch (e) {} simliClient = null; }
+            if (simliClient) { try { simliClient.close(); } catch (e) {} simliClient = null; }
       if (processor) { try { processor.disconnect(); } catch (e) {} processor = null; }
       if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
       if (audioContext) { try { audioContext.close(); } catch (e) {} audioContext = null; }
