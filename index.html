@@ -174,7 +174,9 @@
     const host = window.location.hostname.toLowerCase();
     let paisAtual = Object.keys(PAISES).find((c) => host.includes(c.toLowerCase() + "assist")) || "PT";
 
-    window.mudarPais = function (codigo) {
+        window.mudarPais = async function (codigo) {
+      if (simliClient || geminiWs) await window.terminarChamada(true);
+
       paisAtual = PAISES[codigo] ? codigo : "PT";
       const cfg = PAISES[paisAtual], ui = UI_LANG[cfg.uiKey] || UI_LANG.en;
       document.getElementById("paisSelect").value = paisAtual;
