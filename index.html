@@ -418,17 +418,22 @@ await simliClient.start();
       }
     };
 
-    window.terminarChamada = async function (manterErro) {
+       window.terminarChamada = async function (manterErro) {
       desligarCamaraDoc();
       if (textoLegendaAtual.trim()) { historicoConversa.push("Lukas: " + textoLegendaAtual.trim()); textoLegendaAtual = ""; }
       document.getElementById("liveCaptions").classList.add("hidden");
       if (intervaloContador) { clearInterval(intervaloContador); intervaloContador = null; }
       document.getElementById("timerChamada").classList.add("hidden");
-      if (geminiWs) { try { geminiWs.close(); } catch (e) {} geminiWs = null; }
-      if (simliClient) { try { simliClient.close(); } catch (e) {} simliClient = null; }
+
+      const oldWs = geminiWs; geminiWs = null;
+      const oldSimli = simliClient; simliClient = null;
+      if (oldWs) { try { oldWs.close(); } catch (e) {} }
+      if (oldSimli) { try { await oldSimli.close(); } catch (e) {} }
+
       if (processor) { try { processor.disconnect(); } catch (e) {} processor = null; }
       if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
       if (audioContext) { try { audioContext.close(); } catch (e) {} audioContext = null; }
+
       if (inicioChamadaTs && sessaoAtual) {
         const segundosGastos = Math.max(1, Math.round((Date.now() - inicioChamadaTs) / 1000)); inicioChamadaTs = null;
         try {
@@ -445,5 +450,4 @@ await simliClient.start();
   </script>
 </body>
 </html>
-
 
