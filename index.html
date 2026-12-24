@@ -119,30 +119,86 @@
     const SUPABASE_ANON_KEY = "sb_publishable_8zOSwZgB7OtgjwMg90UX1w_XLX69997";
     const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const PAISES = {
-      PT: { sigla: "PT", nome: "PT Assist", pais: "Portugal", moeda: "9,99 €", idioma: "Português de Portugal (PT-PT)", saudacao: "Olá Lukas! Cumprimenta-me em português de Portugal de forma breve.", entidades: "AIMA, Finanças, Segurança Social, SNS e serviços em Portugal", portal: { nome: "Portal gov.pt", url: "https://www.gov.pt" } },
-      IT: { sigla: "IT", nome: "IT Assist", pais: "Itália", moeda: "9,99 €", idioma: "Italiano", saudacao: "Ciao Lukas! Salutami brevemente in italiano.", entidades: "Agenzia delle Entrate, INPS, Questura, SSN e servizi in Italia", portal: { nome: "Governo.it", url: "https://www.governo.it" } },
-      UK: { sigla: "UK", nome: "UK Assist", pais: "Reino Unido", moeda: "£8.99", idioma: "Inglês Britânico (UK English)", saudacao: "Hello Lukas! Greet me briefly in British English.", entidades: "HMRC, NHS, Home Office, Universal Credit and UK services", portal: { nome: "GOV.UK", url: "https://www.gov.uk" } },
-      ES: { sigla: "ES", nome: "ES Assist", pais: "Espanha", moeda: "9,99 €", idioma: "Espanhol de Espanha", saudacao: "¡Hola Lukas! Salúdame brevemente en español.", entidades: "Hacienda, Seguridad Social, Extranjería y servicios en España", portal: { nome: "Administración.gob.es", url: "https://administracion.gob.es" } },
-      FR: { sigla: "FR", nome: "FR Assist", pais: "França", moeda: "9,99 €", idioma: "Francês", saudacao: "Bonjour Lukas ! Salue-moi brièvement en français.", entidades: "Impôts, CAF, Ameli, Préfecture et services en France", portal: { nome: "Service-Public.fr", url: "https://service-public.fr" } },
-      DE: { sigla: "DE", nome: "DE Assist", pais: "Alemanha", moeda: "9,99 €", idioma: "Alemão", saudacao: "Hallo Lukas! Begrüße mich kurz auf Deutsch.", entidades: "Finanzamt, Bürgeramt, Ausländerbehörde und Behörden in Deutschland", portal: { nome: "Bund.de", url: "https://bund.de" } }
+        const UI_LANG = {
+      pt: { sub: "Lukas • Consultor Autónomo", sair: "Sair", entrar: "Entrar no ", desc: "Cria conta grátis e recebe 2 minutos para falar com o Lukas e ler documentos.", btnLogin: "Entrar", btnReg: "Criar Conta Grátis (+2 min)", ligar: "Ligar ao Lukas", doc: "📷 Documento", leg: "💬 Legendas", fim: "Terminar", pronto: "Carrega abaixo para iniciar videochamada com o Lukas.", resumo: "📋 Resumo da Consulta", portais: "Portais Oficiais:", copiar: "📋 Copiar Resumo" },
+      en: { sub: "Lukas • Autonomous Consultant", sair: "Logout", entrar: "Sign in to ", desc: "Create a free account and get 2 free minutes to talk with Lukas and scan documents.", btnLogin: "Sign In", btnReg: "Create Free Account (+2 min)", ligar: "Call Lukas", doc: "📷 Document", leg: "💬 Captions", fim: "End Call", pronto: "Tap below to start a live video call with Lukas.", resumo: "📋 Consultation Summary", portais: "Official Portals:", copiar: "📋 Copy Summary" },
+      es: { sub: "Lukas • Consultor Autónomo", sair: "Salir", entrar: "Entrar en ", desc: "Crea tu cuenta gratis y recibe 2 minutos para hablar con Lukas y leer documentos.", btnLogin: "Entrar", btnReg: "Crear Cuenta Gratis (+2 min)", ligar: "Llamar a Lukas", doc: "📷 Documento", leg: "💬 Subtítulos", fim: "Terminar", pronto: "Pulsa abajo para iniciar una videollamada con Lukas.", resumo: "📋 Resumen de la Consulta", portais: "Portales Oficiales:", copiar: "📋 Copiar Resumen" },
+      fr: { sub: "Lukas • Consultant Autonome", sair: "Quitter", entrar: "Connexion à ", desc: "Créez un compte gratuit et recevez 2 minutes pour parler avec Lukas et lire vos documents.", btnLogin: "Se connecter", btnReg: "Créer un compte (+2 min)", ligar: "Appeler Lukas", doc: "📷 Document", leg: "💬 Sous-titres", fim: "Raccrocher", pronto: "Appuyez ci-dessous pour démarrer un appel vidéo avec Lukas.", resumo: "📋 Résumé de la consultation", portais: "Portails Officiels :", copiar: "📋 Copier le résumé" },
+      it: { sub: "Lukas • Consulente Autonomo", sair: "Esci", entrar: "Accedi a ", desc: "Crea un account gratuito e ricevi 2 minuti per parlare con Lukas e leggere documenti.", btnLogin: "Accedi", btnReg: "Crea Account Gratis (+2 min)", ligar: "Chiama Lukas", doc: "📷 Documento", leg: "💬 Sottotitoli", fim: "Termina", pronto: "Premi qui sotto per avviare una videochiamata con Lukas.", resumo: "📋 Riepilogo della Consulenza", portais: "Portali Ufficiali:", copiar: "📋 Copia Riepilogo" },
+      de: { sub: "Lukas • Autonomer Berater", sair: "Abmelden", entrar: "Anmelden bei ", desc: "Erstellen Sie ein kostenloses Konto und erhalten Sie 2 Gratisminuten mit Lukas.", btnLogin: "Anmelden", btnReg: "Kostenloses Konto (+2 Min.)", ligar: "Lukas anrufen", doc: "📷 Dokument", leg: "💬 Untertitel", fim: "Beenden", pronto: "Tippen Sie unten, um einen Videoanruf mit Lukas zu starten.", resumo: "📋 Zusammenfassung", portais: "Offizielle Portale:", copiar: "📋 Kopieren" },
+      nl: { sub: "Lukas • Zelfstandig Adviseur", sair: "Uitloggen", entrar: "Inloggen bij ", desc: "Maak een gratis account aan en ontvang 2 gratis minuten met Lukas.", btnLogin: "Inloggen", btnReg: "Gratis account (+2 min)", ligar: "Bel Lukas", doc: "📷 Document", leg: "💬 Ondertitels", fim: "Ophangen", pronto: "Tik hieronder om een videogesprek met Lukas te starten.", resumo: "📋 Samenvatting", portais: "Officiële Portalen:", copiar: "📋 Kopiëren" },
+      pl: { sub: "Lukas • Niezależny Konsultant", sair: "Wyloguj", entrar: "Zaloguj się do ", desc: "Załóż darmowe konto i odbierz 2 darmowe minuty rozmowy z Lukasem.", btnLogin: "Zaloguj się", btnReg: "Darmowe konto (+2 min)", ligar: "Zadzwoń do Lukasa", doc: "📷 Dokument", leg: "💬 Napisy", fim: "Zakończ", pronto: "Kliknij poniżej, aby rozpocząć rozmowę wideo z Lukasem.", resumo: "📋 Podsumowanie", portais: "Oficjalne Portale:", copiar: "📋 Kopiuj" },
+      ro: { sub: "Lukas • Consultant Autonom", sair: "Ieșire", entrar: "Intră în ", desc: "Creează un cont gratuit și primești 2 minute gratuite cu Lukas.", btnLogin: "Autentificare", btnReg: "Cont Gratuit (+2 min)", ligar: "Sună-l pe Lukas", doc: "📷 Document", leg: "💬 Subtitrări", fim: "Închide", pronto: "Apasă mai jos pentru a începe un apel video cu Lukas.", resumo: "📋 Rezumat", portais: "Portaluri Oficiale:", copiar: "📋 Copiază" },
+      el: { sub: "Lukas • Αυτόνομος Σύμβουλος", sair: "Έξοδος", entrar: "Είσοδος στο ", desc: "Δημιουργήστε δωρεάν λογαριασμό και κερδίστε 2 δωρεάν λεπτά με τον Lukas.", btnLogin: "Σύνδεση", btnReg: "Δωρεάν Λογαριασμός (+2 λεπτά)", ligar: "Κλήση στον Lukas", doc: "📷 Έγγραφο", leg: "💬 Υπότιτλοι", fim: "Τερματισμός", pronto: "Πατήστε παρακάτω για βιντεοκλήση με τον Lukas.", resumo: "📋 Σύνοψη", portais: "Επίσημες Πύλες:", copiar: "📋 Αντιγραφή" }
     };
 
+    const DADOS_UE = {
+      PT: ["Portugal", "Português de Portugal (PT-PT)", "pt", "9,99 €", "AIMA, Finanças, Segurança Social, SNS", "https://www.gov.pt"],
+      ES: ["España", "Espanhol de Espanha", "es", "9,99 €", "Hacienda, Seguridad Social, Extranjería", "https://administracion.gob.es"],
+      FR: ["France", "Francês", "fr", "9,99 €", "Impôts, CAF, Ameli, Préfecture", "https://service-public.fr"],
+      IT: ["Italia", "Italiano", "it", "9,99 €", "Agenzia delle Entrate, INPS, Questura, SSN", "https://www.governo.it"],
+      DE: ["Deutschland", "Alemão", "de", "9,99 €", "Finanzamt, Bürgeramt, Ausländerbehörde", "https://bund.de"],
+      UK: ["United Kingdom", "Inglês Britânico (UK English)", "en", "£8.99", "HMRC, NHS, Home Office, Universal Credit", "https://www.gov.uk"],
+      AT: ["Österreich", "Alemão da Áustria", "de", "9,99 €", "FinanzOnline, ÖGK, Magistrat", "https://oesterreich.gv.at"],
+      BE: ["België / Belgique", "Neerlandês ou Francês da Bélgica", "nl", "9,99 €", "MyMinfin, Commune, Mutuelle", "https://belgium.be"],
+      BG: ["България", "Búlgaro", "en", "19,99 лв.", "НАП (NRA), НОИ, МВР", "https://egov.bg"],
+      HR: ["Hrvatska", "Croata", "en", "9,99 €", "e-Građani, Porezna uprava, HZZO", "https://gov.hr"],
+      CY: ["Κύπρος", "Grego de Chipre", "el", "9,99 €", "Ariadni, Tax Department, GESY", "https://www.gov.cy"],
+      CZ: ["Česko", "Checo", "en", "249 Kč", "Portál občana, Finanční správa, ČSSZ", "https://portal.gov.cz"],
+      DK: ["Danmark", "Dinamarquês", "en", "75 kr.", "Borger.dk, Skat.dk, MitID", "https://borger.dk"],
+      EE: ["Eesti", "Estónio", "en", "9,99 €", "Eesti.ee, EMTA, Tervisekassa", "https://eesti.ee"],
+      FI: ["Suomi", "Finlandês", "en", "9,99 €", "Suomi.fi, Vero, Kela, Migri", "https://suomi.fi"],
+      GR: ["Ελλάδα", "Grego", "el", "9,99 €", "Gov.gr, ΑΑΔΕ (AADE), ΕΦΚΑ", "https://www.gov.gr"],
+      HU: ["Magyarország", "Húngaro", "en", "3.990 Ft", "Ügyfélkapu, NAV, NEAK", "https://magyarorszag.hu"],
+      IE: ["Ireland", "Inglês da Irlanda", "en", "9,99 €", "Revenue, MyGovID, HSE, Citizens Information", "https://www.gov.ie"],
+      LV: ["Latvija", "Letão", "en", "9,99 €", "Latvija.gov.lv, VID, VSAA", "https://latvija.gov.lv"],
+      LT: ["Lietuva", "Lituano", "en", "9,99 €", "Epaslaugos.lt, VMI, Sodra", "https://epaslaugos.lt"],
+      LU: ["Luxembourg", "Francês ou Alemão do Luxemburgo", "fr", "9,99 €", "Guichet.lu, ACD, CNS", "https://public.lu"],
+      MT: ["Malta", "Inglês ou Maltês", "en", "9,99 €", "Servizz.gov, CFR, Identità", "https://servizz.gov.mt"],
+      NL: ["Nederland", "Neerlandês", "nl", "9,99 €", "Belastingdienst, DigiD, Gemeente, IND", "https://rijksoverheid.nl"],
+      PL: ["Polska", "Polaco", "pl", "45 zł", "mObywatel, Podatki.gov.pl, ZUS", "https://www.gov.pl"],
+      RO: ["România", "Romeno", "ro", "49 lei", "ANAF, Ghiseul.ro, CNAS", "https://www.gov.ro"],
+      SK: ["Slovensko", "Eslovaco", "en", "9,99 €", "Slovensko.sk, Finančná správa", "https://slovensko.sk"],
+      SI: ["Slovenija", "Esloveno", "en", "9,99 €", "eUprava, FURS, ZZZS", "https://e-uprava.gov.si"],
+      SE: ["Sverige", "Sueco", "en", "115 kr", "Skatteverket, Försäkringskassan, 1177", "https://sverige.se"]
+    };
+
+    const PAISES = {};
+    Object.keys(DADOS_UE).forEach(function (sigla) {
+      const [pais, idioma, uiKey, moeda, entidades, url] = DADOS_UE[sigla];
+      PAISES[sigla] = {
+        sigla, nome: sigla + " Assist", pais, idioma, uiKey, moeda, entidades,
+        saudacao: "Hello Lukas! Greet me briefly in " + idioma + " and say you are ready to help with " + pais + " services and documents.",
+        portal: { nome: sigla + " Official Portal", url }
+      };
+    });
+
     const host = window.location.hostname.toLowerCase();
-    let paisAtual = host.includes("itassist") ? "IT" : host.includes("ukassist") ? "UK" : host.includes("esassist") ? "ES" : host.includes("frassist") ? "FR" : host.includes("deassist") ? "DE" : "PT";
+    let paisAtual = Object.keys(PAISES).find((c) => host.includes(c.toLowerCase() + "assist")) || "PT";
 
     window.mudarPais = function (codigo) {
       paisAtual = PAISES[codigo] ? codigo : "PT";
       const cfg = PAISES[paisAtual];
+      const ui = UI_LANG[cfg.uiKey] || UI_LANG.en;
+
       document.getElementById("paisSelect").value = paisAtual;
       document.getElementById("logoBadge").innerText = cfg.sigla;
       document.getElementById("appTitle").innerText = cfg.nome;
-      document.getElementById("authTitle").innerText = "Entrar no " + cfg.nome;
-      document.title = cfg.nome + " — Consultor Autónomo";
-      const btnRec = document.getElementById("btnRecarregar");
-      if (btnRec) btnRec.innerText = "Carregar +20 Minutos (" + cfg.moeda + ")";
-    };
-    window.mudarPais(paisAtual);
+      document.title = cfg.nome + " — " + ui.sub;
+
+      // Traduzir toda a interface visual
+      document.querySelector(".brand-text p").innerText = ui.sub;
+      document.getElementById("btnLogout").innerText = ui.sair;
+      document.getElementById("authTitle").innerText = ui.entrar + cfg.nome;
+      document.querySelector("#authSection p").innerText = ui.desc;
+      document.querySelector("#authSection .btn-primary").innerText = ui.btnLogin;
+      document.querySelector("#authSection .btn-secondary").innerText = ui.btnReg;
+      document.getElementById("btnStart").innerText = ui.ligar;
+      document.getElementById("btnCam").innerText = ui.doc;
+      document.getElementById("btnCC").innerText = ui.leg;
+      document.getElementById("btnStop").innerText = ui.fim;
+      document.getElementById("status-text").innerText = ui.pronto;
+      document.querySelector("#resumoSection h3").innerText = ui.resumo;
 
     let sessaoAtual = null, saldoSegundos = 0, simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
     let docStream = null, intervaloFramesDoc = null, inicioChamadaTs = null, intervaloContador = null;
