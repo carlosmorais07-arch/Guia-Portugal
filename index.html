@@ -417,14 +417,14 @@
       }
     };
 
-    window.terminarChamada = async function (manterErro) {
+        window.terminarChamada = async function (manterErro) {
       desligarCamaraDoc();
       if (textoLegendaAtual.trim()) { historicoConversa.push("Lukas: " + textoLegendaAtual.trim()); textoLegendaAtual = ""; }
       document.getElementById("liveCaptions").classList.add("hidden");
       if (intervaloContador) { clearInterval(intervaloContador); intervaloContador = null; }
       document.getElementById("timerChamada").classList.add("hidden");
       if (geminiWs) { try { geminiWs.close(); } catch (e) {} geminiWs = null; }
-            if (simliClient) { try { simliClient.close(); } catch (e) {} simliClient = null; }
+      if (simliClient) { try { simliClient.close(); } catch (e) {} simliClient = null; }
       if (processor) { try { processor.disconnect(); } catch (e) {} processor = null; }
       if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
       if (audioContext) { try { audioContext.close(); } catch (e) {} audioContext = null; }
@@ -445,4 +445,3 @@
   </script>
 </body>
 </html>
-
