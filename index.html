@@ -443,17 +443,17 @@ if (legendasAtivas && textoVisivel && geminiWs) {
       }
     };
 
-         window.terminarChamada = async function (manterErro) {
-          const capEl = document.getElementById("liveCaptions"); capEl.classList.add("hidden"); capEl.innerText = "";
-
-
+            window.terminarChamada = async function (manterErro) {
+      document.getElementById("lukasCapa").classList.remove("hidden");
       const vidEl = document.getElementById("simli-video"), audEl = document.getElementById("simli-audio");
       if (vidEl) { vidEl.pause(); vidEl.srcObject = null; }
       if (audEl) { audEl.pause(); audEl.srcObject = null; }
 
       desligarCamaraDoc();
       if (textoLegendaAtual.trim()) { historicoConversa.push("Lukas: " + textoLegendaAtual.trim()); textoLegendaAtual = ""; }
-      document.getElementById("liveCaptions").classList.add("hidden");
+      const capEl = document.getElementById("liveCaptions");
+      capEl.classList.add("hidden");
+      capEl.innerText = "";
       if (intervaloContador) { clearInterval(intervaloContador); intervaloContador = null; }
       document.getElementById("timerChamada").classList.add("hidden");
 
@@ -485,4 +485,3 @@ if (legendasAtivas && textoVisivel && geminiWs) {
   </script>
 </body>
 </html>
-
