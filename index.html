@@ -146,6 +146,53 @@
     const SUPABASE_URL = "https://" + "msaoabjrbrioueteiaee." + "supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_8zOSwZgB7OtgjwMg90UX1w_XLX69997";
     const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const PAISES = {
+      PT: {
+        sigla: "PT", nome: "PT Assist", pais: "Portugal", moeda: "9,99 €", idioma: "Português de Portugal (PT-PT)",
+        saudacao: "Olá Lukas! Cumprimenta-me em português de Portugal de forma breve e diz que estás pronto para ajudar sobre Portugal ou ler documentos.",
+        entidades: "AIMA, Finanças (AT), Segurança Social, SNS, contratos e serviços públicos em Portugal"
+      },
+      IT: {
+        sigla: "IT", nome: "IT Assist", pais: "Itália", moeda: "9,99 €", idioma: "Italiano",
+        saudacao: "Ciao Lukas! Salutami brevemente in italiano e dimmi che sei pronto ad aiutare con i servizi e i documenti in Italia.",
+        entidades: "Agenzia delle Entrate, INPS, Questura (Permesso di Soggiorno), Servizio Sanitario Nazionale (SSN) e servizi pubblici in Italia"
+      },
+      UK: {
+        sigla: "UK", nome: "UK Assist", pais: "Reino Unido", moeda: "£8.99", idioma: "Inglês Britânico (UK English)",
+        saudacao: "Hello Lukas! Greet me briefly in British English and let me know you are ready to help with UK public services and documents.",
+        entidades: "HMRC, NHS, Home Office (UKVI), Universal Credit, Council Tax and UK public services"
+      },
+      ES: {
+        sigla: "ES", nome: "ES Assist", pais: "Espanha", moeda: "9,99 €", idioma: "Espanhol de Espanha",
+        saudacao: "¡Hola Lukas! Salúdame brevemente en español y dime que estás listo para ayudar con trámites y documentos en España.",
+        entidades: "Agencia Tributaria (Hacienda), Seguridad Social, Extranjería (NIE/TIE), SEPE y servicios públicos en España"
+      },
+      FR: {
+        sigla: "FR", nome: "FR Assist", pais: "França", moeda: "9,99 €", idioma: "Francês",
+        saudacao: "Bonjour Lukas ! Salue-moi brièvement en français et dis-moi que tu es prêt à m'aider avec les démarches et documents en France.",
+        entidades: "Impôts (DGFiP), CAF, Ameli (Assurance Maladie), Préfecture (Titre de séjour) et services publics en France"
+      },
+      DE: {
+        sigla: "DE", nome: "DE Assist", pais: "Alemanha", moeda: "9,99 €", idioma: "Alemão",
+        saudacao: "Hallo Lukas! Begrüße mich kurz auf Deutsch und sag mir, dass du bereit bist, bei Behörden und Dokumenten in Deutschland zu helfen.",
+        entidades: "Finanzamt (ELSTER), Bürgeramt, Ausländerbehörde, Krankenkasse und Behörden in Deutschland"
+      }
+    };
+
+    const host = window.location.hostname.toLowerCase();
+    let paisAtual = host.includes("itassist") ? "IT" : host.includes("ukassist") ? "UK" : host.includes("esassist") ? "ES" : host.includes("frassist") ? "FR" : host.includes("deassist") ? "DE" : "PT";
+
+    window.mudarPais = function (codigo) {
+      paisAtual = PAISES[codigo] ? codigo : "PT";
+      const cfg = PAISES[paisAtual];
+      document.getElementById("paisSelect").value = paisAtual;
+      document.getElementById("logoBadge").innerText = cfg.sigla;
+      document.getElementById("appTitle").innerText = cfg.nome;
+      document.title = cfg.nome + " — Consultor Autónomo";
+      const btnRec = document.getElementById("btnRecarregar");
+      if (btnRec) btnRec.innerText = "Carregar +20 Minutos (" + cfg.moeda + ")";
+    };
+    window.mudarPais(paisAtual);
 
     let sessaoAtual = null, saldoSegundos = 0;
     let simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
