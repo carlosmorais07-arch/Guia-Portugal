@@ -444,7 +444,8 @@ if (legendasAtivas && textoVisivel && geminiWs) {
     };
 
          window.terminarChamada = async function (manterErro) {
-           document.getElementById("lukasCapa").classList.remove("hidden");
+          const capEl = document.getElementById("liveCaptions"); capEl.classList.add("hidden"); capEl.innerText = "";
+
 
       const vidEl = document.getElementById("simli-video"), audEl = document.getElementById("simli-audio");
       if (vidEl) { vidEl.pause(); vidEl.srcObject = null; }
