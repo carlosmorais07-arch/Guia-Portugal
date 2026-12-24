@@ -235,6 +235,14 @@
         const mod = await import(simliCdnUrl);
         simliClient = new mod.SimliClient(dados.simli_token, document.getElementById("simli-video"), document.getElementById("simli-audio"), null);
         await simliClient.start();
+                const keepAliveSimli = setInterval(function () {
+          if (simliClient) {
+            try { simliClient.sendAudioData(new Uint8Array(640)); } catch (e) {}
+          } else {
+            clearInterval(keepAliveSimli);
+          }
+        }, 10000);
+
 
         const wsHost = "generativelanguage." + "googleapis.com";
         const wsPath = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + dados.gemini_key;
