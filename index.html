@@ -348,16 +348,18 @@
         geminiWs = new WebSocket("wss://" + wsHost + wsPath);
 
         geminiWs.onopen = function () {
-          const instrucao = "IDIOMA: Por defeito fala e escreve sempre em " + cfg.idioma + "; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, consultor especialista exclusivamente sobre " + cfg.pais + " (" + cfg.entidades + "). Responde apenas sobre assuntos relacionados com " + cfg.pais + ". Usa a pesquisa Google para confirmar prazos ou valores atuais. Quando vires um documento pela câmara, identifica a entidade de " + cfg.pais + ", resume o assunto e indica os passos práticos a seguir.";
+                    const instrucao = "IDIOMA: Por defeito fala e escreve sempre em " + cfg.idioma + "; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, consultor especialista exclusivamente sobre " + cfg.pais + " (" + cfg.entidades + "). ESTILO DE CONVERSA: Sê claro, objetivo e direto (máximo 3 a 4 frases curtas por resposta para não cansar nem cortar o áudio). Se um processo tiver vários passos, explica os primeiros 2 passos de forma resumida e pergunta se o utilizador quer avançar para os seguintes. Usa a pesquisa Google para confirmar prazos ou valores atuais. Quando vires um documento pela câmara, identifica a entidade de " + cfg.pais + ", resume o assunto e indica o que fazer.";
           geminiWs.send(JSON.stringify({
             setup: {
               model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
               generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } },
+              realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_LOW", endOfSpeechSensitivity: "END_SENSITIVITY_LOW" } },
               tools: [{ googleSearch: {} }],
               outputAudioTranscription: {},
               systemInstruction: { parts: [{ text: instrucao }] }
             }
           }));
+
           audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
           const source = audioContext.createMediaStreamSource(localStream);
           processor = audioContext.createScriptProcessor(1024, 1, 1);
