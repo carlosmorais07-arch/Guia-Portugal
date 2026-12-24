@@ -355,18 +355,27 @@
 
 
           if (sc.interrupted && simliClient) { try { simliClient.ClearBuffer(); } catch (e) {} textoLegendaAtual = ""; }
+                   if (sc.groundingMetadata) {
+            status.innerText = "🔍 Lukas consultou informação atualizada em Portugal...";
+          }
           if (sc.turnComplete) {
             if (textoLegendaAtual.trim()) historicoConversa.push("Lukas: " + textoLegendaAtual.trim());
             textoLegendaAtual = "";
           }
           if (sc.outputTranscription && sc.outputTranscription.text) {
             const pedaco = sc.outputTranscription.text;
+            textoLegendaAtual += pedaco;
+            const textoVisivel = textoLegendaAtual.trim();
             setTimeout(function () {
-              textoLegendaAtual += pedaco;
-              const capBox = document.getElementById("liveCaptions"); capBox.innerText = textoLegendaAtual.trim();
-              if (legendasAtivas) { capBox.classList.remove("hidden"); capBox.scrollTop = capBox.scrollHeight; }
+              const capBox = document.getElementById("liveCaptions");
+              capBox.innerText = textoVisivel;
+              if (legendasAtivas && textoVisivel) {
+                capBox.classList.remove("hidden");
+                capBox.scrollTop = capBox.scrollHeight;
+              }
             }, 350);
           }
+
           const parts = sc.modelTurn && sc.modelTurn.parts;
           if (parts && simliClient) {
             for (let i = 0; i < parts.length; i++) {
