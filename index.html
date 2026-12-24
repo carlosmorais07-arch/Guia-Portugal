@@ -439,7 +439,7 @@
           simliPronto = false;
         }
 
-      const wsHost = "https://googleapis.com";
+    const wsHost = "generativelanguage." + "googleapis.com";
 
         const wsPath = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + dados.gemini_key;
         geminiWs = new WebSocket("wss://" + wsHost + wsPath);
