@@ -38,7 +38,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         faceId: LUKAS_FACE_ID,
         handleSilence: true,
-        maxSessionLength: Math.min(saldo, 300),
+        maxSessionLength: Math.min(saldo, 600),
         maxIdleTime: 300
       })
     });
