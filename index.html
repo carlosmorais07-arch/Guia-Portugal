@@ -61,6 +61,27 @@
 <body>
   <header>
     <div class="brand">
+      <div id="logoBadge" class="logo-badge">PT</div>
+      <div class="brand-text">
+        <h1 id="appTitle">PT Assist</h1>
+        <p id="appSubtitle">Lukas • Consultor Autónomo</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <select id="paisSelect" class="btn-small" onchange="mudarPais(this.value)" aria-label="País">
+        <option value="PT">🇵🇹 PT</option>
+        <option value="IT">🇮🇹 IT</option>
+        <option value="UK">🇬🇧 UK</option>
+        <option value="ES">🇪🇸 ES</option>
+        <option value="FR">🇫🇷 FR</option>
+        <option value="DE">🇩🇪 DE</option>
+      </select>
+      <span id="saldoBadge" class="saldo-badge hidden">00:00</span>
+      <button id="btnLogout" class="btn-small hidden" onclick="terminarSessao()">Sair</button>
+    </div>
+  </header>
+
+    <div class="brand">
       <div class="logo-badge">PT</div>
       <div class="brand-text"><h1>Guia Portugal</h1><p>Lukas • Consultor Autónomo PT</p></div>
     </div>
