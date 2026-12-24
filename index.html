@@ -396,8 +396,8 @@
         vidEl.onplaying = esconderCapa;
 
         try {
-          const simliCdnUrl = "https://jsdelivr.net";
-          const mod = await import(simliCdnUrl);
+         const simliCdnUrl = "https://jsdelivr.net";
+         const mod = await import(simliCdnUrl);
           simliClient = new mod.SimliClient(dados.simli_token, vidEl, audEl, null);
 
           simliClient.on("connected", () => {
@@ -422,7 +422,8 @@
           simliPronto = false;
         }
 
-        const wsHost = "https://googleapis.com";
+      const wsHost = "https://googleapis.com";
+
         const wsPath = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + dados.gemini_key;
         geminiWs = new WebSocket("wss://" + wsHost + wsPath);
 
