@@ -215,7 +215,8 @@
       const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), btnCam = document.getElementById("btnCam"), btnCC = document.getElementById("btnCC"), status = document.getElementById("status-text");
       btnStart.disabled = true; status.innerText = "A verificar saldo e a ligar ao Lukas...";
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+               localStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+
         const res = await fetch("/api/sessao", { method: "POST", headers: { "Authorization": "Bearer " + sessaoAtual.access_token } });
         const dados = await res.json();
         if (!res.ok) throw new Error(dados.error || "Erro ao iniciar sessão.");
