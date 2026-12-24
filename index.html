@@ -177,11 +177,21 @@
       return new Int16Array(bytes.buffer);
     }
 
-    function downsample24to16(int16Data) {
-      const ratio = 24000 / 16000, newLen = Math.floor(int16Data.length / ratio), out = new Int16Array(newLen);
-      for (let i = 0; i < newLen; i++) out[i] = int16Data[Math.floor(i * ratio)];
+       function downsample24to16(int16Data) {
+      const ratio = 24000 / 16000;
+      const newLen = Math.floor(int16Data.length / ratio);
+      const out = new Int16Array(newLen);
+      for (let i = 0; i < newLen; i++) {
+        const pos = i * ratio;
+        const idx = Math.floor(pos);
+        const frac = pos - idx;
+        const s0 = int16Data[idx];
+        const s1 = idx + 1 < int16Data.length ? int16Data[idx + 1] : s0;
+        out[i] = Math.round(s0 + frac * (s1 - s0));
+      }
       return out;
     }
+
 
     function desligarCamaraDoc() {
       if (intervaloFramesDoc) { clearInterval(intervaloFramesDoc); intervaloFramesDoc = null; }
