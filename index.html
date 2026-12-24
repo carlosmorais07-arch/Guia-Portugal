@@ -352,14 +352,15 @@
       } catch (err) { document.getElementById("status-text").innerText = "Erro na câmara: " + err.message; }
     };
 
-        window.iniciarChamada = async function () {
+          window.iniciarChamada = async function () {
       if (!sessaoAtual) return;
+      const cfg = PAISES[paisAtual];
       document.getElementById("resumoSection").classList.add("hidden");
       historicoConversa = [];
       textoLegendaAtual = "";
       const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), btnCam = document.getElementById("btnCam"), btnCC = document.getElementById("btnCC"), status = document.getElementById("status-text");
       btnStart.disabled = true;
-      status.innerText = "A verificar saldo e a ligar ao Lukas...";
+      status.innerText = "A ligar ao Lukas (" + cfg.nome + ")...";
 
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -382,20 +383,17 @@
         geminiWs = new WebSocket("wss://" + wsHost + wsPath);
 
         geminiWs.onopen = function () {
+          const instrucao = "IDIOMA: Por defeito fala e escreve sempre em " + cfg.idioma + "; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, consultor especialista exclusivamente sobre " + cfg.pais + " (" + cfg.entidades + "). Responde apenas sobre assuntos relacionados com " + cfg.pais + ". Usa a pesquisa Google para confirmar prazos ou valores atuais. Quando vires um documento pela câmara, identifica a entidade de " + cfg.pais + ", resume o assunto e indica os passos práticos a seguir.";
+
           geminiWs.send(JSON.stringify({
             setup: {
               model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
               generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } },
               tools: [{ googleSearch: {} }],
               outputAudioTranscription: {},
-                           systemInstruction: {
-                parts: [{
-                  text: "IDIOMA: Por defeito fala e escreve sempre em " + PAISES[paisAtual].idioma + "; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, consultor especialista exclusivamente sobre " + PAISES[paisAtual].pais + " (" + PAISES[paisAtual].entidades + "). Responde apenas sobre assuntos relacionados com " + PAISES[paisAtual].pais + ". Usa a pesquisa Google para confirmar prazos ou valores atuais. Quando vires um documento pela câmara, identifica a entidade de " + PAISES[paisAtual].pais + ", resume o assunto e indica os passos práticos a seguir."
-                }]
-              }
+              systemInstruction: { parts: [{ text: instrucao }] }
             }
           }));
-
 
           audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
           const source = audioContext.createMediaStreamSource(localStream);
@@ -417,21 +415,13 @@
           const rawText = event.data instanceof Blob ? await event.data.text() : event.data;
           const msg = JSON.parse(rawText), sc = msg.serverContent;
 
-                   if (msg.setupComplete && geminiWs && geminiWs.readyState === WebSocket.OPEN) {
-            geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: PAISES[paisAtual].saudacao }] }], turnComplete: true } }));
-          }
-
-            geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "Olá Lukas! Cumprimenta-me em português de Portugal (PT-PT) de forma breve e diz que estás pronto para ajudar." }] }], turnComplete: true } }));
+          if (msg.setupComplete && geminiWs && geminiWs.readyState === WebSocket.OPEN) {
+            geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: cfg.saudacao }] }], turnComplete: true } }));
           }
           if (!sc) return;
 
-          if (sc.groundingMetadata) {
-            status.innerText = "🔍 Lukas consultou informação atualizada em Portugal...";
-          }
-          if (sc.interrupted && simliClient) {
-            try { simliClient.ClearBuffer(); } catch (e) {}
-            textoLegendaAtual = "";
-          }
+          if (sc.groundingMetadata) status.innerText = "🔍 Lukas consultou informação atualizada em " + cfg.pais + "...";
+          if (sc.interrupted && simliClient) { try { simliClient.ClearBuffer(); } catch (e) {} textoLegendaAtual = ""; }
           if (sc.turnComplete) {
             if (textoLegendaAtual.trim()) historicoConversa.push("Lukas: " + textoLegendaAtual.trim());
             textoLegendaAtual = "";
@@ -478,7 +468,7 @@
         btnCam.classList.remove("hidden");
         btnCC.classList.remove("hidden");
         btnStop.classList.remove("hidden");
-        status.innerText = "Em chamada! Fala sobre Portugal ou mostra um documento.";
+        status.innerText = "Em chamada (" + cfg.nome + ")! Fala ou mostra um documento.";
       } catch (err) {
         status.innerText = "Erro: " + err.message;
         btnStart.disabled = false;
