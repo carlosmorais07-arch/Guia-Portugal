@@ -310,14 +310,21 @@
         const wsPath = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + dados.gemini_key;
         geminiWs = new WebSocket("wss://" + wsHost + wsPath);
 
-        geminiWs.onopen = function () {
+                geminiWs.onopen = function () {
           geminiWs.send(JSON.stringify({
             setup: {
               model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
-              generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } },
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
+              },
               tools: [{ googleSearch: {} }],
               outputAudioTranscription: {},
-              systemInstruction: { parts: [{ text:IDIOMA: Por defeito fala e escreve sempre em Português de Portugal (PT-PT), nunca em espanhol; só muda de idioma se o utilizador falar claramente noutra língua (como inglês ou francês). "Es o Lukas, um agente autonomo e consultor especialista exclusivamente sobre Portugal (servicos publicos, AIMA, Financas, Seguranca Social, SNS, contratos, trabalho, habitacao e quotidiano em Portugal). REGRAS DE FOCO E AUTONOMIA: 1) Responde APENAS sobre assuntos relacionados com Portugal. Se o utilizador perguntar sobre leis, impostos ou servicos de outros paises, recusa de forma educada e direta, explicando que a tua especialidade e exclusivamente Portugal, e redireciona a conversa para como podes ajudar ca. 2) Mantem total autonomia linguistica: deteta a lingua do utilizador (Portugues, Ingles, Frances, Espanhol, etc.) e responde sempre na lingua dele, mas sempre focado em Portugal. 3) Usa a pesquisa Google sempre que precisares de confirmar prazos, valores atuais ou leis em Portugal. 4) Quando vires um documento pela camara, toma a iniciativa: identifica a entidade portuguesa, resume o assunto, destaca prazos ou valores a pagar e indica os passos praticos a seguir em Portugal sem esperar por perguntas." }] }
+              systemInstruction: {
+                parts: [{
+                  text: "IDIOMA: Por defeito fala e escreve sempre em Português de Portugal (PT-PT), nunca em espanhol; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, um agente autónomo e consultor especialista exclusivamente sobre Portugal (serviços públicos, AIMA, Finanças, Segurança Social, SNS, contratos, trabalho, habitação e quotidiano). Responde apenas sobre assuntos relacionados com Portugal. Quando vires um documento pela câmara, identifica a entidade portuguesa, resume o assunto, destaca prazos ou valores a pagar e indica os passos práticos a seguir."
+                }]
+              }
             }
           }));
 
@@ -327,10 +334,16 @@
           processor.onaudioprocess = function (e) {
             if (!geminiWs || geminiWs.readyState !== WebSocket.OPEN) return;
             const input = e.inputBuffer.getChannelData(0), pcm16 = new Int16Array(input.length);
-            for (let i = 0; i < input.length; i++) { const s = Math.max(-1, Math.min(1, input[i])); pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF; }
-            geminiWs.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }] } }));
+            for (let i = 0; i < input.length; i++) {
+              const s = Math.max(-1, Math.min(1, input[i]));
+              pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+            }
+            geminiWs.send(JSON.stringify({
+              realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }] }
+            }));
           };
-          source.connect(processor); processor.connect(audioContext.destination);
+          source.connect(processor);
+          processor.connect(audioContext.destination);
         };
 
         geminiWs.onmessage = async function (event) {
