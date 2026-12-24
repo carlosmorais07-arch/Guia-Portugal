@@ -388,9 +388,14 @@
               generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } },
               tools: [{ googleSearch: {} }],
               outputAudioTranscription: {},
-              systemInstruction: { parts: [{ text: "IDIOMA: Por defeito fala e escreve sempre em Português de Portugal (PT-PT), nunca em espanhol; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, um agente autónomo e consultor especialista exclusivamente sobre Portugal (serviços públicos, AIMA, Finanças, Segurança Social, SNS, contratos, trabalho, habitação e quotidiano). Responde apenas sobre assuntos relacionados com Portugal. Quando vires um documento pela câmara, identifica a entidade portuguesa, resume o assunto, destaca prazos ou valores a pagar e indica os passos práticos a seguir." }] }
+                           systemInstruction: {
+                parts: [{
+                  text: "IDIOMA: Por defeito fala e escreve sempre em " + PAISES[paisAtual].idioma + "; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, consultor especialista exclusivamente sobre " + PAISES[paisAtual].pais + " (" + PAISES[paisAtual].entidades + "). Responde apenas sobre assuntos relacionados com " + PAISES[paisAtual].pais + ". Usa a pesquisa Google para confirmar prazos ou valores atuais. Quando vires um documento pela câmara, identifica a entidade de " + PAISES[paisAtual].pais + ", resume o assunto e indica os passos práticos a seguir."
+                }]
+              }
             }
           }));
+
 
           audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
           const source = audioContext.createMediaStreamSource(localStream);
