@@ -342,7 +342,8 @@
           simliClient.on("disconnected", () => { usarAudioDireto = true; });
           simliClient.on("failed", () => { usarAudioDireto = true; });
 
-        await simliClient.start();
+       simliClient.start().catch(() => { usarAudioDireto = true; });
+
 
 
         await new Promise((r) => setTimeout(r, 800));
