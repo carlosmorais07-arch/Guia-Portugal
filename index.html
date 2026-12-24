@@ -417,7 +417,10 @@
           const rawText = event.data instanceof Blob ? await event.data.text() : event.data;
           const msg = JSON.parse(rawText), sc = msg.serverContent;
 
-          if (msg.setupComplete && geminiWs && geminiWs.readyState === WebSocket.OPEN) {
+                   if (msg.setupComplete && geminiWs && geminiWs.readyState === WebSocket.OPEN) {
+            geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: PAISES[paisAtual].saudacao }] }], turnComplete: true } }));
+          }
+
             geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "Olá Lukas! Cumprimenta-me em português de Portugal (PT-PT) de forma breve e diz que estás pronto para ajudar." }] }], turnComplete: true } }));
           }
           if (!sc) return;
