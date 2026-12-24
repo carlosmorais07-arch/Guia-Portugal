@@ -110,14 +110,14 @@
       <button class="btn-primary" style="padding:10px; font-size:13px;" onclick="copiarResumo()">📋 Copiar Resumo</button>
     </div>
   </main>
-  <script type="module">
+   <script type="module">
     const supaModUrl = "https://" + "cdn." + "jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
     const { createClient } = await import(supaModUrl);
     const SUPABASE_URL = "https://" + "msaoabjrbrioueteiaee." + "supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_8zOSwZgB7OtgjwMg90UX1w_XLX69997";
     const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        const UI_LANG = {
+    const UI_LANG = {
       pt: { sub: "Lukas • Consultor Autónomo", sair: "Sair", entrar: "Entrar no ", desc: "Cria conta grátis e recebe 2 minutos para falar com o Lukas e ler documentos.", btnLogin: "Entrar", btnReg: "Criar Conta Grátis (+2 min)", ligar: "Ligar ao Lukas", doc: "📷 Documento", leg: "💬 Legendas", fim: "Terminar", pronto: "Carrega abaixo para iniciar videochamada com o Lukas.", resumo: "📋 Resumo da Consulta", portais: "Portais Oficiais:", copiar: "📋 Copiar Resumo" },
       en: { sub: "Lukas • Autonomous Consultant", sair: "Logout", entrar: "Sign in to ", desc: "Create a free account and get 2 free minutes to talk with Lukas and scan documents.", btnLogin: "Sign In", btnReg: "Create Free Account (+2 min)", ligar: "Call Lukas", doc: "📷 Document", leg: "💬 Captions", fim: "End Call", pronto: "Tap below to start a live video call with Lukas.", resumo: "📋 Consultation Summary", portais: "Official Portals:", copiar: "📋 Copy Summary" },
       es: { sub: "Lukas • Consultor Autónomo", sair: "Salir", entrar: "Entrar en ", desc: "Crea tu cuenta gratis y recibe 2 minutos para hablar con Lukas y leer documentos.", btnLogin: "Entrar", btnReg: "Crear Cuenta Gratis (+2 min)", ligar: "Llamar a Lukas", doc: "📷 Documento", leg: "💬 Subtítulos", fim: "Terminar", pronto: "Pulsa abajo para iniciar una videollamada con Lukas.", resumo: "📋 Resumen de la Consulta", portais: "Portales Oficiales:", copiar: "📋 Copiar Resumen" },
@@ -176,15 +176,11 @@
 
     window.mudarPais = function (codigo) {
       paisAtual = PAISES[codigo] ? codigo : "PT";
-      const cfg = PAISES[paisAtual];
-      const ui = UI_LANG[cfg.uiKey] || UI_LANG.en;
-
+      const cfg = PAISES[paisAtual], ui = UI_LANG[cfg.uiKey] || UI_LANG.en;
       document.getElementById("paisSelect").value = paisAtual;
       document.getElementById("logoBadge").innerText = cfg.sigla;
       document.getElementById("appTitle").innerText = cfg.nome;
       document.title = cfg.nome + " — " + ui.sub;
-
-      // Traduzir toda a interface visual
       document.querySelector(".brand-text p").innerText = ui.sub;
       document.getElementById("btnLogout").innerText = ui.sair;
       document.getElementById("authTitle").innerText = ui.entrar + cfg.nome;
@@ -193,14 +189,19 @@
       document.querySelector("#authSection .btn-secondary").innerText = ui.btnReg;
       document.getElementById("btnStart").innerText = ui.ligar;
       document.getElementById("btnCam").innerText = ui.doc;
-      document.getElementById("btnCC").innerText = ui.leg;
+            document.getElementById("btnCC").innerText = ui.leg;
       document.getElementById("btnStop").innerText = ui.fim;
       document.getElementById("status-text").innerText = ui.pronto;
       document.querySelector("#resumoSection h3").innerText = ui.resumo;
-
+      document.querySelector("#resumoSection p").innerText = ui.portais;
+      document.querySelector("#resumoSection .btn-primary").innerText = ui.copiar;
+      const btnRec = document.getElementById("btnRecarregar");
+      if (btnRec) btnRec.innerText = "+20 Min (" + cfg.moeda + ")";
+    };
+    window.mudarPais(paisAtual);
     let sessaoAtual = null, saldoSegundos = 0, simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
     let docStream = null, intervaloFramesDoc = null, inicioChamadaTs = null, intervaloContador = null;
-    let legendasAtivas = true, textoLegendaAtual = "", historicoConversa = [];
+    let legendasAtivas = true, textoLegendaAtual = "", historicoConversa = new Array();
 
     window.alternarLegendas = function () {
       legendasAtivas = !legendasAtivas;
@@ -235,7 +236,6 @@
       document.getElementById("appSection").classList.remove("hidden");
       if (saldoSegundos < 15) {
         document.getElementById("btnStart").classList.add("hidden"); document.getElementById("btnRecarregar").classList.remove("hidden");
-        document.getElementById("status-text").innerText = "O teu saldo terminou. Recarrega para continuar.";
       } else {
         document.getElementById("btnStart").classList.remove("hidden"); document.getElementById("btnRecarregar").classList.add("hidden");
       }
@@ -258,18 +258,19 @@
     });
 
     window.fazerLogin = async function () {
-      const msg = document.getElementById("auth-msg"); msg.innerText = "A entrar...";
+      const msg = document.getElementById("auth-msg"); msg.innerText = "...";
       const res = await sb.auth.signInWithPassword({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passInput").value });
       msg.innerText = res.error ? res.error.message : "";
     };
 
     window.criarConta = async function () {
-      const msg = document.getElementById("auth-msg"); msg.innerText = "A criar conta...";
+      const msg = document.getElementById("auth-msg"); msg.innerText = "...";
       const res = await sb.auth.signUp({ email: document.getElementById("emailInput").value.trim(), password: document.getElementById("passInput").value });
       msg.innerText = res.error ? res.error.message : "";
     };
 
     window.terminarSessao = async function () { await window.terminarChamada(true); await sb.auth.signOut(); };
+
     function arrayBufferToBase64(buffer) {
       let binary = "", bytes = new Uint8Array(buffer);
       for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
@@ -296,7 +297,7 @@
       if (intervaloFramesDoc) { clearInterval(intervaloFramesDoc); intervaloFramesDoc = null; }
       if (docStream) { docStream.getTracks().forEach((t) => t.stop()); docStream = null; }
       document.getElementById("docCamBox").classList.add("hidden");
-      const btnCam = document.getElementById("btnCam"); btnCam.classList.remove("ativa"); btnCam.innerText = "📷 Documento";
+      document.getElementById("btnCam").classList.remove("ativa");
     }
 
     window.alternarCamaraDoc = async function () {
@@ -305,7 +306,7 @@
         docStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } } });
         const docVideo = document.getElementById("doc-video"); docVideo.srcObject = docStream;
         document.getElementById("docCamBox").classList.remove("hidden");
-        const btnCam = document.getElementById("btnCam"); btnCam.classList.add("ativa"); btnCam.innerText = "⏹️ Fechar Cam";
+        document.getElementById("btnCam").classList.add("ativa");
         const canvas = document.getElementById("docCanvas"), ctx = canvas.getContext("2d");
         intervaloFramesDoc = setInterval(function () {
           if (!geminiWs || geminiWs.readyState !== WebSocket.OPEN || !docVideo.videoWidth) return;
@@ -315,22 +316,21 @@
           const partes = canvas.toDataURL("image/jpeg", 0.75).split(",");
           geminiWs.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "image/jpeg", data: partes.pop() }] } }));
         }, 2500);
-      } catch (err) { document.getElementById("status-text").innerText = "Erro na câmara: " + err.message; }
+      } catch (err) { document.getElementById("status-text").innerText = "Error: " + err.message; }
     };
-
-    window.iniciarChamada = async function () {
+         window.iniciarChamada = async function () {
       if (!sessaoAtual) return;
       const cfg = PAISES[paisAtual];
       document.getElementById("resumoSection").classList.add("hidden");
-      historicoConversa = []; textoLegendaAtual = "";
+      historicoConversa = new Array(); textoLegendaAtual = "";
       const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), btnCam = document.getElementById("btnCam"), btnCC = document.getElementById("btnCC"), status = document.getElementById("status-text");
-      btnStart.disabled = true; status.innerText = "A ligar ao Lukas (" + cfg.nome + ")...";
+      btnStart.disabled = true; status.innerText = cfg.nome + "...";
 
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
         const res = await fetch("/api/sessao", { method: "POST", headers: { "Authorization": "Bearer " + sessaoAtual.access_token } });
         const dados = await res.json();
-        if (!res.ok) throw new Error(dados.error || "Erro ao iniciar sessão.");
+        if (!res.ok) throw new Error(dados.error || "Error");
 
         const simliCdnUrl = "https://" + "cdn." + "jsdelivr.net/npm/simli-client@3.2.0/+esm";
         const mod = await import(simliCdnUrl);
@@ -375,7 +375,7 @@
             geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: cfg.saudacao }] }], turnComplete: true } }));
           }
           if (!sc) return;
-          if (sc.groundingMetadata) status.innerText = "🔍 Lukas consultou informação atualizada em " + cfg.pais + "...";
+          if (sc.groundingMetadata) status.innerText = "🔍 " + cfg.pais + "...";
           if (sc.interrupted && simliClient) { try { simliClient.ClearBuffer(); } catch (e) {} textoLegendaAtual = ""; }
           if (sc.turnComplete) {
             if (textoLegendaAtual.trim()) historicoConversa.push("Lukas: " + textoLegendaAtual.trim());
@@ -400,7 +400,7 @@
           }
         };
 
-        geminiWs.onclose = function (ev) { if (ev.code !== 1000) status.innerText = "Voz desligada (" + ev.code + "): " + (ev.reason || "Verifica chave/modelo Gemini"); };
+        geminiWs.onclose = function (ev) { if (ev.code !== 1000) status.innerText = "Error (" + ev.code + "): " + (ev.reason || ""); };
 
         inicioChamadaTs = Date.now();
         const timerEl = document.getElementById("timerChamada"); timerEl.classList.remove("hidden");
@@ -411,13 +411,13 @@
         }, 1000);
 
         btnStart.classList.add("hidden"); btnCam.classList.remove("hidden"); btnCC.classList.remove("hidden"); btnStop.classList.remove("hidden");
-        status.innerText = "Em chamada (" + cfg.nome + ")! Fala ou mostra um documento.";
+        status.innerText = cfg.nome + " • Live";
       } catch (err) {
-        status.innerText = "Erro: " + err.message; btnStart.disabled = false; await window.terminarChamada(true);
+        status.innerText = "Error: " + err.message; btnStart.disabled = false; await window.terminarChamada(true);
       }
     };
 
-        window.terminarChamada = async function (manterErro) {
+    window.terminarChamada = async function (manterErro) {
       desligarCamaraDoc();
       if (textoLegendaAtual.trim()) { historicoConversa.push("Lukas: " + textoLegendaAtual.trim()); textoLegendaAtual = ""; }
       document.getElementById("liveCaptions").classList.add("hidden");
@@ -440,8 +440,9 @@
       btnStop.classList.add("hidden"); btnCam.classList.add("hidden"); btnCC.classList.add("hidden");
       btnStart.classList.remove("hidden"); btnStart.disabled = false; atualizarUIConta();
       gerarCartaoResumo();
-      if (!manterErro && saldoSegundos >= 15) document.getElementById("status-text").innerText = "Chamada terminada. Consulta o resumo abaixo!";
     };
   </script>
 </body>
 </html>
+
+
