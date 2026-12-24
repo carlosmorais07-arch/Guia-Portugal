@@ -336,52 +336,111 @@
         }, 2500);
       } catch (err) { document.getElementById("status-text").innerText = "Error: " + err.message; }
     };
-         window.iniciarChamada = async function () {
-      if (!sessaoAtual) return;
+           let isConnecting = false;
+
+    window.iniciarChamada = async function () {
+      if (!sessaoAtual || isConnecting) return;
+      isConnecting = true;
+
       const cfg = PAISES[paisAtual];
       document.getElementById("resumoSection").classList.add("hidden");
-      historicoConversa = new Array(); textoLegendaAtual = "";
-      const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), btnCam = document.getElementById("btnCam"), btnCC = document.getElementById("btnCC"), status = document.getElementById("status-text");
-      btnStart.disabled = true; status.innerText = cfg.nome + "...";
+      historicoConversa = new Array();
+      textoLegendaAtual = "";
+
+      const btnStart = document.getElementById("btnStart"),
+            btnStop = document.getElementById("btnStop"),
+            btnCam = document.getElementById("btnCam"),
+            btnCC = document.getElementById("btnCC"),
+            status = document.getElementById("status-text");
+
+      btnStart.disabled = true;
+      status.innerText = cfg.nome + "...";
 
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-        const res = await fetch("/api/sessao", { method: "POST", headers: { "Authorization": "Bearer " + sessaoAtual.access_token } });
+        // Garante que qualquer sessão anterior foi encerrada antes de abrir outra
+        if (simliClient) {
+          try { await simliClient.close(); } catch (e) {}
+          simliClient = null;
+          await new Promise((r) => setTimeout(r, 400));
+        }
+
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            sampleRate: 16000,
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          }
+        });
+
+        const res = await fetch("/api/sessao", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + sessaoAtual.access_token }
+        });
         const dados = await res.json();
         if (!res.ok) throw new Error(dados.error || "Error");
 
-                              let usarAudioDireto = false;
-        const vidEl = document.getElementById("simli-video"), audEl = document.getElementById("simli-audio");
-        vidEl.srcObject = null; audEl.srcObject = null;
-        vidEl.onplaying = function () { document.getElementById("lukasCapa").classList.add("hidden"); };
+        let simliPronto = false;
+        const vidEl = document.getElementById("simli-video"),
+              audEl = document.getElementById("simli-audio");
+
+        vidEl.srcObject = null;
+        audEl.srcObject = null;
+        audEl.muted = false;
+        audEl.volume = 1.0;
+
+        const esconderCapa = () => {
+          document.getElementById("lukasCapa").classList.add("hidden");
+        };
+        vidEl.onplaying = esconderCapa;
+
         try {
-          const simliCdnUrl = "https://" + "cdn." + "jsdelivr.net/npm/simli-client@3.2.0/+esm";
+          const simliCdnUrl = "https://jsdelivr.net";
           const mod = await import(simliCdnUrl);
           simliClient = new mod.SimliClient(dados.simli_token, vidEl, audEl, null);
-          simliClient.on("disconnected", () => { usarAudioDireto = true; simliClient = null; });
-          simliClient.on("failed", () => { usarAudioDireto = true; simliClient = null; });
-          simliClient.start().catch(() => { usarAudioDireto = true; simliClient = null; });
+
+          simliClient.on("connected", () => {
+            simliPronto = true;
+            esconderCapa();
+          });
+          simliClient.on("disconnected", () => {
+            simliPronto = false;
+            simliClient = null;
+          });
+          simliClient.on("failed", () => {
+            simliPronto = false;
+            simliClient = null;
+          });
+
+          await simliClient.start();
+          simliPronto = true;
+          esconderCapa();
         } catch (simliErr) {
+          console.warn("Aviso Simli:", simliErr);
           simliClient = null;
-          usarAudioDireto = true;
+          simliPronto = false;
         }
 
-
-
-        await new Promise((r) => setTimeout(r, 800));
-
-
-        const wsHost = "generativelanguage." + "googleapis.com";
+        const wsHost = "https://googleapis.com";
         const wsPath = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + dados.gemini_key;
         geminiWs = new WebSocket("wss://" + wsHost + wsPath);
 
         geminiWs.onopen = function () {
-                    const instrucao = "IDIOMA: Por defeito fala e escreve sempre em " + cfg.idioma + "; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, consultor especialista exclusivamente sobre " + cfg.pais + " (" + cfg.entidades + "). ESTILO DE CONVERSA: Sê claro, objetivo e direto (máximo 3 a 4 frases curtas por resposta para não cansar nem cortar o áudio). Se um processo tiver vários passos, explica os primeiros 2 passos de forma resumida e pergunta se o utilizador quer avançar para os seguintes. Usa a pesquisa Google para confirmar prazos ou valores atuais. Quando vires um documento pela câmara, identifica a entidade de " + cfg.pais + ", resume o assunto e indica o que fazer.";
+          const instrucao = "IDIOMA: Por defeito fala e escreve sempre em " + cfg.idioma + "; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, consultor especialista exclusivamente sobre " + cfg.pais + " (" + cfg.entidades + "). ESTILO DE CONVERSA: Sê claro, objetivo e direto (máximo 3 a 4 frases curtas por resposta para não cansar nem cortar o áudio). Se um processo tiver vários passos, explica os primeiros 2 passos de forma resumida e pergunta se o utilizador quer avançar para os seguintes. Usa a pesquisa Google para confirmar prazos ou valores atuais. Quando vires um documento pela câmara, identifica a entidade de " + cfg.pais + ", resume o assunto e indica o que fazer.";
           geminiWs.send(JSON.stringify({
             setup: {
               model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
-              generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } },
-              realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_LOW", endOfSpeechSensitivity: "END_SENSITIVITY_LOW" } },
+              generationConfig: {
+                responseModalities: ["AUDIO"],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
+              },
+              realtimeInputConfig: {
+                automaticActivityDetection: {
+                  startOfSpeechSensitivity: "START_SENSITIVITY_LOW",
+                  endOfSpeechSensitivity: "END_SENSITIVITY_LOW"
+                }
+              },
               tools: [{ googleSearch: {} }],
               outputAudioTranscription: {},
               systemInstruction: { parts: [{ text: instrucao }] }
@@ -389,26 +448,42 @@
           }));
 
           audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+          if (audioContext.state === "suspended") audioContext.resume();
           const source = audioContext.createMediaStreamSource(localStream);
           processor = audioContext.createScriptProcessor(1024, 1, 1);
           processor.onaudioprocess = function (e) {
             if (!geminiWs || geminiWs.readyState !== WebSocket.OPEN) return;
-            const input = e.inputBuffer.getChannelData(0), pcm16 = new Int16Array(input.length);
-            for (let i = 0; i < input.length; i++) { const s = Math.max(-1, Math.min(1, input[i])); pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF; }
-            geminiWs.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }] } }));
+            const input = e.inputBuffer.getChannelData(0),
+                  pcm16 = new Int16Array(input.length);
+            for (let i = 0; i < input.length; i++) {
+              const s = Math.max(-1, Math.min(1, input[i]));
+              pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+            }
+            geminiWs.send(JSON.stringify({
+              realtimeInput: {
+                mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }]
+              }
+            }));
           };
-          source.connect(processor); processor.connect(audioContext.destination);
+          source.connect(processor);
+          processor.connect(audioContext.destination);
         };
 
         geminiWs.onmessage = async function (event) {
           const rawText = event.data instanceof Blob ? await event.data.text() : event.data;
-          const msg = JSON.parse(rawText), sc = msg.serverContent;
+          const msg = JSON.parse(rawText),
+                sc = msg.serverContent;
           if (msg.setupComplete && geminiWs && geminiWs.readyState === WebSocket.OPEN) {
-            geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: cfg.saudacao }] }], turnComplete: true } }));
+            geminiWs.send(JSON.stringify({
+              clientContent: { turns: [{ role: "user", parts: [{ text: cfg.saudacao }] }], turnComplete: true }
+            }));
           }
           if (!sc) return;
           if (sc.groundingMetadata) status.innerText = "🔍 " + cfg.pais + "...";
-          if (sc.interrupted && simliClient) { try { simliClient.ClearBuffer(); } catch (e) {} textoLegendaAtual = ""; }
+          if (sc.interrupted && simliClient && simliPronto) {
+            try { simliClient.ClearBuffer(); } catch (e) {}
+            textoLegendaAtual = "";
+          }
           if (sc.turnComplete) {
             if (textoLegendaAtual.trim()) historicoConversa.push("Lukas: " + textoLegendaAtual.trim());
             textoLegendaAtual = "";
@@ -417,7 +492,8 @@
             textoLegendaAtual += sc.outputTranscription.text;
             const textoVisivel = textoLegendaAtual.trim();
             setTimeout(function () {
-              const capBox = document.getElementById("liveCaptions"); capBox.innerText = textoVisivel;
+              const capBox = document.getElementById("liveCaptions");
+              capBox.innerText = textoVisivel;
               if (legendasAtivas && textoVisivel && geminiWs) {
                 capBox.classList.remove("hidden");
                 capBox.scrollTop = capBox.scrollHeight;
@@ -426,7 +502,7 @@
           }
 
           const parts = sc.modelTurn && sc.modelTurn.parts;
-          if (parts && simliClient) {
+          if (parts && simliClient && simliPronto) {
             for (let i = 0; i < parts.length; i++) {
               if (parts[i].inlineData && parts[i].inlineData.data) {
                 const pcm16 = downsample24to16(base64ToInt16Array(parts[i].inlineData.data));
@@ -436,38 +512,54 @@
           }
         };
 
-        geminiWs.onclose = function (ev) { if (ev.code !== 1000) status.innerText = "Error (" + ev.code + "): " + (ev.reason || ""); };
+        geminiWs.onclose = function (ev) {
+          if (ev.code !== 1000) status.innerText = "Error (" + ev.code + "): " + (ev.reason || "");
+        };
 
         inicioChamadaTs = Date.now();
-        const timerEl = document.getElementById("timerChamada"); timerEl.classList.remove("hidden");
+        const timerEl = document.getElementById("timerChamada");
+        timerEl.classList.remove("hidden");
         intervaloContador = setInterval(function () {
           const restante = Math.max(0, saldoSegundos - Math.floor((Date.now() - inicioChamadaTs) / 1000));
-          timerEl.innerText = formatarTempo(restante); document.getElementById("saldoBadge").innerText = formatarTempo(restante);
+          timerEl.innerText = formatarTempo(restante);
+          document.getElementById("saldoBadge").innerText = formatarTempo(restante);
           if (restante <= 0) window.terminarChamada();
         }, 1000);
 
-        btnStart.classList.add("hidden"); btnCam.classList.remove("hidden"); btnCC.classList.remove("hidden"); btnStop.classList.remove("hidden");
+        btnStart.classList.add("hidden");
+        btnCam.classList.remove("hidden");
+        btnCC.classList.remove("hidden");
+        btnStop.classList.remove("hidden");
         status.innerText = cfg.nome + " • Live";
-        vidEl.onplaying = function () { document.getElementById("lukasCapa").classList.add("hidden"); };
-
-
       } catch (err) {
-        status.innerText = "Error: " + err.message; btnStart.disabled = false; await window.terminarChamada(true);
+        status.innerText = "Error: " + err.message;
+        btnStart.disabled = false;
+        await window.terminarChamada(true);
+      } finally {
+        isConnecting = false;
       }
     };
 
-            window.terminarChamada = async function (manterErro) {
+    window.terminarChamada = async function (manterErro) {
+      isConnecting = false;
       document.getElementById("lukasCapa").classList.remove("hidden");
-      const vidEl = document.getElementById("simli-video"), audEl = document.getElementById("simli-audio");
+      const vidEl = document.getElementById("simli-video"),
+            audEl = document.getElementById("simli-audio");
       if (vidEl) { vidEl.pause(); vidEl.srcObject = null; }
       if (audEl) { audEl.pause(); audEl.srcObject = null; }
 
       desligarCamaraDoc();
-      if (textoLegendaAtual.trim()) { historicoConversa.push("Lukas: " + textoLegendaAtual.trim()); textoLegendaAtual = ""; }
+      if (textoLegendaAtual.trim()) {
+        historicoConversa.push("Lukas: " + textoLegendaAtual.trim());
+        textoLegendaAtual = "";
+      }
       const capEl = document.getElementById("liveCaptions");
       capEl.classList.add("hidden");
       capEl.innerText = "";
-      if (intervaloContador) { clearInterval(intervaloContador); intervaloContador = null; }
+      if (intervaloContador) {
+        clearInterval(intervaloContador);
+        intervaloContador = null;
+      }
       document.getElementById("timerChamada").classList.add("hidden");
 
       const oldWs = geminiWs; geminiWs = null;
@@ -477,6 +569,7 @@
         try { oldSimli.ClearBuffer(); } catch (e) {}
         try { await oldSimli.close(); } catch (e) {}
       }
+
 
       if (processor) { try { processor.disconnect(); } catch (e) {} processor = null; }
       if (localStream) { localStream.getTracks().forEach((t) => t.stop()); localStream = null; }
