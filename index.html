@@ -238,12 +238,7 @@
               systemInstruction: { parts: [{ text: "És o Lukas, consultor especialista sobre serviços públicos, finanças, saúde, contratos e burocracia em Portugal. Deteta automaticamente a língua do utilizador e responde sempre na mesma língua. Quando mostrar um documento pela câmara, lê o texto, explica e encaminha passo a passo." }] }
             }
           }));
-          setTimeout(function () {
-            if (geminiWs && geminiWs.readyState === WebSocket.OPEN) {
-              geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "Olá Lukas! Cumprimenta-me em português de Portugal de forma breve." }] }], turnComplete: true } }));
-            }
-          }, 600);
-
+          
           audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
           const source = audioContext.createMediaStreamSource(localStream);
           processor = audioContext.createScriptProcessor(1024, 1, 1);
