@@ -284,12 +284,15 @@
       } catch (err) { document.getElementById("status-text").innerText = "Erro na câmara: " + err.message; }
     };
 
-    window.iniciarChamada = async function () {
+        window.iniciarChamada = async function () {
       if (!sessaoAtual) return;
       document.getElementById("resumoSection").classList.add("hidden");
-      historicoConversa = []; textoLegendaAtual = "";
+      historicoConversa = [];
+      textoLegendaAtual = "";
       const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), btnCam = document.getElementById("btnCam"), btnCC = document.getElementById("btnCC"), status = document.getElementById("status-text");
-      btnStart.disabled = true; status.innerText = "A verificar saldo e a ligar ao Lukas...";
+      btnStart.disabled = true;
+      status.innerText = "A verificar saldo e a ligar ao Lukas...";
+
       try {
         localStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
         const res = await fetch("/api/sessao", { method: "POST", headers: { "Authorization": "Bearer " + sessaoAtual.access_token } });
@@ -301,7 +304,7 @@
         simliClient = new mod.SimliClient(dados.simli_token, document.getElementById("simli-video"), document.getElementById("simli-audio"), null);
         await simliClient.start();
 
-               const keepAliveSimli = setInterval(function () {
+        const keepAliveSimli = setInterval(function () {
           if (simliClient) { try { simliClient.sendAudioData(new Uint8Array(640)); } catch (e) {} }
           else clearInterval(keepAliveSimli);
         }, 10000);
@@ -310,21 +313,14 @@
         const wsPath = "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" + dados.gemini_key;
         geminiWs = new WebSocket("wss://" + wsHost + wsPath);
 
-                geminiWs.onopen = function () {
+        geminiWs.onopen = function () {
           geminiWs.send(JSON.stringify({
             setup: {
               model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
-              generationConfig: {
-                responseModalities: ["AUDIO"],
-                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } }
-              },
+              generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } },
               tools: [{ googleSearch: {} }],
               outputAudioTranscription: {},
-              systemInstruction: {
-                parts: [{
-                  text: "IDIOMA: Por defeito fala e escreve sempre em Português de Portugal (PT-PT), nunca em espanhol; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, um agente autónomo e consultor especialista exclusivamente sobre Portugal (serviços públicos, AIMA, Finanças, Segurança Social, SNS, contratos, trabalho, habitação e quotidiano). Responde apenas sobre assuntos relacionados com Portugal. Quando vires um documento pela câmara, identifica a entidade portuguesa, resume o assunto, destaca prazos ou valores a pagar e indica os passos práticos a seguir."
-                }]
-              }
+              systemInstruction: { parts: [{ text: "IDIOMA: Por defeito fala e escreve sempre em Português de Portugal (PT-PT), nunca em espanhol; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, um agente autónomo e consultor especialista exclusivamente sobre Portugal (serviços públicos, AIMA, Finanças, Segurança Social, SNS, contratos, trabalho, habitação e quotidiano). Responde apenas sobre assuntos relacionados com Portugal. Quando vires um documento pela câmara, identifica a entidade portuguesa, resume o assunto, destaca prazos ou valores a pagar e indica os passos práticos a seguir." }] }
             }
           }));
 
@@ -338,9 +334,7 @@
               const s = Math.max(-1, Math.min(1, input[i]));
               pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
             }
-            geminiWs.send(JSON.stringify({
-              realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }] }
-            }));
+            geminiWs.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }] } }));
           };
           source.connect(processor);
           processor.connect(audioContext.destination);
@@ -352,11 +346,15 @@
 
           if (msg.setupComplete && geminiWs && geminiWs.readyState === WebSocket.OPEN) {
             geminiWs.send(JSON.stringify({ clientContent: { turns: [{ role: "user", parts: [{ text: "Olá Lukas! Cumprimenta-me em português de Portugal (PT-PT) de forma breve e diz que estás pronto para ajudar." }] }], turnComplete: true } }));
+          }
+          if (!sc) return;
 
-
-          if (sc.interrupted && simliClient) { try { simliClient.ClearBuffer(); } catch (e) {} textoLegendaAtual = ""; }
-                   if (sc.groundingMetadata) {
+          if (sc.groundingMetadata) {
             status.innerText = "🔍 Lukas consultou informação atualizada em Portugal...";
+          }
+          if (sc.interrupted && simliClient) {
+            try { simliClient.ClearBuffer(); } catch (e) {}
+            textoLegendaAtual = "";
           }
           if (sc.turnComplete) {
             if (textoLegendaAtual.trim()) historicoConversa.push("Lukas: " + textoLegendaAtual.trim());
@@ -375,8 +373,7 @@
               }
             }, 350);
           }
-
-                   const parts = sc.modelTurn && sc.modelTurn.parts;
+          const parts = sc.modelTurn && sc.modelTurn.parts;
           if (parts && simliClient) {
             for (let i = 0; i < parts.length; i++) {
               if (parts[i].inlineData && parts[i].inlineData.data) {
@@ -392,19 +389,27 @@
         };
 
         inicioChamadaTs = Date.now();
-        const timerEl = document.getElementById("timerChamada"); timerEl.classList.remove("hidden");
+        const timerEl = document.getElementById("timerChamada");
+        timerEl.classList.remove("hidden");
         intervaloContador = setInterval(function () {
           const restante = Math.max(0, saldoSegundos - Math.floor((Date.now() - inicioChamadaTs) / 1000));
-          timerEl.innerText = formatarTempo(restante); document.getElementById("saldoBadge").innerText = formatarTempo(restante);
+          timerEl.innerText = formatarTempo(restante);
+          document.getElementById("saldoBadge").innerText = formatarTempo(restante);
           if (restante <= 0) window.terminarChamada();
         }, 1000);
 
-        btnStart.classList.add("hidden"); btnCam.classList.remove("hidden"); btnCC.classList.remove("hidden"); btnStop.classList.remove("hidden");
+        btnStart.classList.add("hidden");
+        btnCam.classList.remove("hidden");
+        btnCC.classList.remove("hidden");
+        btnStop.classList.remove("hidden");
         status.innerText = "Em chamada! Fala sobre Portugal ou mostra um documento.";
       } catch (err) {
-        status.innerText = "Erro: " + err.message; btnStart.disabled = false; await window.terminarChamada(true);
+        status.innerText = "Erro: " + err.message;
+        btnStart.disabled = false;
+        await window.terminarChamada(true);
       }
     };
+
 
     window.terminarChamada = async function (manterErro) {
       desligarCamaraDoc();
