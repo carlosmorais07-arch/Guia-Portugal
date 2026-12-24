@@ -410,7 +410,7 @@
             const textoVisivel = textoLegendaAtual.trim();
             setTimeout(function () {
               const capBox = document.getElementById("liveCaptions"); capBox.innerText = textoVisivel;
-              if (legendasAtivas && textoVisivel) { capBox.classList.remove("hidden"); capBox.scrollTop = capBox.scrollHeight; }
+if (legendasAtivas && textoVisivel && geminiWs) {
             }, 350);
           }
           const parts = sc.modelTurn && sc.modelTurn.parts;
