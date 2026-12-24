@@ -39,7 +39,7 @@ export default async function handler(req, res) {
         faceId: LUKAS_FACE_ID,
         handleSilence: true,
         maxSessionLength: Math.min(saldo, 300),
-        maxIdleTime: 45
+        maxIdleTime: 300
       })
     });
     if (!resSimli.ok) throw new Error("Erro Simli: " + (await resSimli.text()));
