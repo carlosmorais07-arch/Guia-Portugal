@@ -428,8 +428,8 @@
           }
 
           const parts = sc.modelTurn && sc.modelTurn.parts;
-          if (parts && simliClient) {
-            for (let i = 0; i < parts.length; i++) {
+                   if (parts && simliClient && simliPronto) {  
+               for (let i = 0; i < parts.length; i++) {
               if (parts[i].inlineData && parts[i].inlineData.data) {
                 const pcm16 = downsample24to16(base64ToInt16Array(parts[i].inlineData.data));
                 simliClient.sendAudioData(new Uint8Array(pcm16.buffer));
