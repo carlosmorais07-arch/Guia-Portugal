@@ -11,14 +11,15 @@
    <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     html, body { height: 100dvh; width: 100%; overflow: hidden; background: #1c1714; color: #2c2520; display: flex; flex-direction: column; }
-    header { background: rgba(249, 246, 240, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid #e2d9cc; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 6px; z-index: 20; flex-shrink: 0; }
+       header { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 75%, transparent 100%); padding: 14px 14px 22px; display: flex; justify-content: space-between; align-items: center; gap: 6px; z-index: 25; color: #fff; }
     .brand { display: flex; align-items: center; gap: 8px; }
-    .logo-badge { background: #2c2520; color: #fff; font-weight: 700; padding: 7px 9px; border-radius: 10px; font-size: 13px; }
-    .brand-text h1 { font-size: 15px; line-height: 1.1; }
-    .brand-text p { font-size: 11px; color: #7a6f64; }
+    .logo-badge { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.3); color: #fff; font-weight: 700; padding: 7px 9px; border-radius: 10px; font-size: 13px; }
+    .brand-text h1 { font-size: 15px; line-height: 1.1; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+    .brand-text p { font-size: 11px; color: rgba(255, 255, 255, 0.85); text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
     .header-actions { display: flex; align-items: center; gap: 5px; }
-    .saldo-badge { background: #2e5a44; color: #fff; padding: 5px 9px; border-radius: 16px; font-size: 12px; font-weight: 700; }
-    .btn-small { background: #efe7db; border: 1px solid #d8ccbc; padding: 5px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; color: #2c2520; }
+    .saldo-badge { background: #2e7d32; color: #fff; padding: 5px 9px; border-radius: 16px; font-size: 12px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+    .btn-small { background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.28); padding: 5px 8px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer; color: #fff; }
+    .btn-small option { background: #2c2520; color: #fff; }
     .hidden { display: none !important; }
     main { flex: 1; width: 100%; max-width: 520px; margin: 0 auto; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; background: #f3ede4; }
     .auth-card { width: calc(100% - 32px); background: #fffcf7; border: 1px solid #e2d9cc; border-radius: 22px; padding: 28px 22px; box-shadow: 0 8px 24px rgba(0,0,0,0.06); display: flex; flex-direction: column; gap: 14px; }
