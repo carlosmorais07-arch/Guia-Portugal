@@ -424,6 +424,7 @@
             simliClient = null;
           });
         } catch (simliErr) {
+                  await new Promise((r) => setTimeout(r, 800));
           console.warn("Aviso Simli:", simliErr);
           simliClient = null;
           simliPronto = false;
