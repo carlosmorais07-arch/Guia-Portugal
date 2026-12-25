@@ -290,7 +290,13 @@
     };
 
     window.terminarSessao = async function () { await window.terminarChamada(true); await sb.auth.signOut(); };
-    window.terminarSessao = async function () { await window.terminarChamada(true); await sb.auth.signOut(); };
+    window.pedirRecargaTopo = function () {
+      if (geminiWs || inicioChamadaTs) return;
+      const moeda = PAISES[paisAtual].moeda;
+      if (confirm("Carregar +20 Minutos (" + moeda + ")?")) {
+        window.comprarMinutos();
+      }
+    };
 
     window.comprarMinutos = async function () {
       if (!sessaoAtual) return;
