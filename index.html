@@ -346,7 +346,7 @@
         const dados = await res.json();
         if (!res.ok) throw new Error(dados.error || "Error");
 
-                              let usarAudioDireto = false;
+                                      let simliPronto = false;
         const vidEl = document.getElementById("simli-video"), audEl = document.getElementById("simli-audio");
         vidEl.srcObject = null; audEl.srcObject = null;
         vidEl.onplaying = function () { document.getElementById("lukasCapa").classList.add("hidden"); };
@@ -354,17 +354,23 @@
           const simliCdnUrl = "https://" + "cdn." + "jsdelivr.net/npm/simli-client@3.2.0/+esm";
           const mod = await import(simliCdnUrl);
           simliClient = new mod.SimliClient(dados.simli_token, vidEl, audEl, null);
-          simliClient.on("disconnected", () => { usarAudioDireto = true; simliClient = null; });
-          simliClient.on("failed", () => { usarAudioDireto = true; simliClient = null; });
-          simliClient.start().catch(() => { usarAudioDireto = true; simliClient = null; });
+
+          await new Promise((resolve) => {
+            const timeout = setTimeout(resolve, 6000);
+            simliClient.on("connected", () => {
+              clearTimeout(timeout);
+              simliPronto = true;
+              document.getElementById("lukasCapa").classList.add("hidden");
+              resolve();
+            });
+            simliClient.on("disconnected", () => { simliPronto = false; simliClient = null; });
+            simliClient.on("failed", () => { clearTimeout(timeout); simliPronto = false; simliClient = null; resolve(); });
+            simliClient.start().catch(() => { clearTimeout(timeout); simliPronto = false; simliClient = null; resolve(); });
+          });
         } catch (simliErr) {
           simliClient = null;
-          usarAudioDireto = true;
+          simliPronto = false;
         }
-
-
-
-        await new Promise((r) => setTimeout(r, 800));
 
 
         const wsHost = "generativelanguage." + "googleapis.com";
