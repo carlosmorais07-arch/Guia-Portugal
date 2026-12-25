@@ -42,12 +42,15 @@ export default async function handler(req, res) {
         maxIdleTime: 300
       })
     });
-    if (!resSimli.ok) throw new Error("Erro Simli: " + (await resSimli.text()));
-    const simliData = await resSimli.json();
+       let simliToken = null;
+    if (resSimli.ok) {
+      const simliData = await resSimli.json();
+      simliToken = simliData.session_token;
+    }
 
     return res.status(200).json({
       gemini_key: GEMINI_API_KEY,
-      simli_token: simliData.session_token,
+      simli_token: simliToken,
       segundos_disponiveis: saldo
     });
   } catch (err) {
