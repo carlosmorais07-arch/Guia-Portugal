@@ -1,7 +1,7 @@
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method Not Allowed" });
 
-  const SUPABASE_URL = "https://supabase.co";
+  const SUPABASE_URL = "https://" + "msaoabjrbrioueteiaee." + "supabase.co";
   const SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!SERVICE_ROLE_KEY) return res.status(500).json({ error: "Falta SUPABASE_SERVICE_ROLE_KEY na Vercel." });
 
