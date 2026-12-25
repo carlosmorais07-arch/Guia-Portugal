@@ -174,7 +174,7 @@
       const [pais, idioma, uiKey, moeda, entidades, url] = DADOS_UE[sigla];
       PAISES[sigla] = {
         sigla, nome: sigla + " Assist", pais, idioma, uiKey, moeda, entidades,
-        saudacao: "Hello Lukas! Greet me briefly in " + idioma + " and say you are ready to help with " + pais + " services and documents.",
+        saudacao: "Hello Lukas! Greet me briefly in " + idioma + " only, and say you are ready to help with " + pais + " services and documents.",
         portal: { nome: sigla + " Official Portal", url }
       };
     });
@@ -402,7 +402,7 @@
         geminiWs = new WebSocket("wss://" + wsHost + wsPath);
 
         geminiWs.onopen = function () {
-                    const instrucao = "IDIOMA: Por defeito fala e escreve sempre em " + cfg.idioma + "; só muda de idioma se o utilizador falar claramente noutra língua. És o Lukas, consultor especialista exclusivamente sobre " + cfg.pais + " (" + cfg.entidades + "). ESTILO DE CONVERSA: Sê claro, objetivo e direto (máximo 3 a 4 frases curtas por resposta para não cansar nem cortar o áudio). Se um processo tiver vários passos, explica os primeiros 2 passos de forma resumida e pergunta se o utilizador quer avançar para os seguintes. Usa a pesquisa Google para confirmar prazos ou valores atuais. Quando vires um documento pela câmara, identifica a entidade de " + cfg.pais + ", resume o assunto e indica o que fazer.";
+          const instrucao = "IDIOMA OBRIGATÓRIO: Responde EXCLUSIVAMENTE em " + cfg.idioma + ". Mesmo que o áudio do utilizador tenha ruído de fundo, sotaque ou pareça outro idioma semelhante (como espanhol ou portunhol), NUNCA mudes de língua por conta própria; mantém-te sempre em " + cfg.idioma + " a menos que o utilizador peça explicitamente para mudar de idioma. És o Lukas, consultor especialista exclusivamente sobre " + cfg.pais + " (" + cfg.entidades + "). ESTILO DE CONVERSA: Sê claro, objetivo e direto (máximo 3 a 4 frases curtas por resposta para não cansar nem cortar o áudio). Se um processo tiver vários passos, explica os primeiros 2 passos de forma resumida e pergunta se o utilizador quer avançar para os seguintes. Usa a pesquisa Google para confirmar prazos ou valores atuais. Quando vires um documento pela câmara, identifica a entidade de " + cfg.pais + ", resume o assunto e indica o que fazer. REGRA FINAL DE IDIOMA: Fala apenas em " + cfg.idioma + ".";
           geminiWs.send(JSON.stringify({
             setup: {
               model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
