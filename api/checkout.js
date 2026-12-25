@@ -8,7 +8,7 @@ export default async function handler(req, res) {
     const { userId, email, pais } = req.body || {};
     if (!userId) return res.status(400).json({ error: "Utilizador inválido." });
 
-    const origin = req.headers.origin || "https://vercel.app";
+   const origin = req.headers.origin || ("https://" + "guia-portugal-tx2d." + "vercel.app");
     const moeda = pais === "UK" ? "gbp" : "eur";
     const valorCentimos = pais === "UK" ? "899" : "999";
 
@@ -25,7 +25,8 @@ export default async function handler(req, res) {
     params.append("line_items[0][price_data][unit_amount]", valorCentimos);
     params.append("line_items[0][quantity]", "1");
 
-    const stripeRes = await fetch("https://stripe.com", {
+   const stripeUrl = "https://" + "api." + "https://stripe.com";
+const stripeRes = await fetch(stripeUrl, {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + STRIPE_SECRET_KEY,
