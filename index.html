@@ -369,10 +369,14 @@
       btnStart.disabled = true; status.innerText = cfg.nome + "...";
 
       try {
-        localStream = await navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-        const res = await fetch("/api/sessao", { method: "POST", headers: { "Authorization": "Bearer " + sessaoAtual.access_token } });
+               const [streamMic, res] = await Promise.all([
+          navigator.mediaDevices.getUserMedia({ audio: { sampleRate: 16000, channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }),
+          fetch("/api/sessao", { method: "POST", headers: { "Authorization": "Bearer " + sessaoAtual.access_token } })
+        ]);
+        localStream = streamMic;
         const dados = await res.json();
         if (!res.ok) throw new Error(dados.error || "Error");
+
 
                               let usarAudioDireto = false;
         const vidEl = document.getElementById("simli-video"), audEl = document.getElementById("simli-audio");
