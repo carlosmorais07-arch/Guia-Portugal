@@ -77,7 +77,6 @@
 
 
       <span id="saldoBadge" class="saldo-badge hidden">00:00</span>
-      <button id="btnLogout" class="btn-small hidden" onclick="terminarSessao()">Sair</button>
     </div>
   </header>
   <main>
@@ -200,7 +199,6 @@
       document.getElementById("appTitle").innerText = cfg.nome;
       document.title = cfg.nome + " — " + ui.sub;
       document.querySelector(".brand-text p").innerText = ui.sub;
-      document.getElementById("btnLogout").innerText = ui.sair;
       document.getElementById("authTitle").innerText = ui.entrar + cfg.nome;
       document.querySelector("#authSection p").innerText = ui.desc;
       document.querySelector("#authSection .btn-primary").innerText = ui.btnLogin;
@@ -254,7 +252,6 @@
     function atualizarUIConta() {
       const badge = document.getElementById("saldoBadge");
       badge.innerText = formatarTempo(saldoSegundos); badge.classList.remove("hidden");
-      document.getElementById("btnLogout").classList.remove("hidden");
       document.getElementById("authSection").classList.add("hidden");
       document.getElementById("appSection").classList.remove("hidden");
       if (saldoSegundos < 15) {
@@ -275,7 +272,7 @@
       sessaoAtual = session;
       if (session) carregarPerfil();
       else {
-        document.getElementById("saldoBadge").classList.add("hidden"); document.getElementById("btnLogout").classList.add("hidden");
+        document.getElementById("saldoBadge").classList.add("hidden");
         document.getElementById("appSection").classList.add("hidden"); document.getElementById("authSection").classList.remove("hidden");
       }
     });
