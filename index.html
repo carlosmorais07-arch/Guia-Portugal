@@ -334,6 +334,22 @@
         }, 2500);
       } catch (err) { document.getElementById("status-text").innerText = "Error: " + err.message; }
     };
+        let playCtx = null, nextPlayTime = 0;
+    function tocarAudioReserva24k(int16Data) {
+      if (!playCtx) playCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 24000 });
+      if (playCtx.state === "suspended") playCtx.resume();
+      const float32 = new Float32Array(int16Data.length);
+      for (let i = 0; i < int16Data.length; i++) float32[i] = int16Data[i] / 32768;
+      const buf = playCtx.createBuffer(1, float32.length, 24000);
+      buf.getChannelData(0).set(float32);
+      const src = playCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(playCtx.destination);
+      const now = playCtx.currentTime;
+      if (nextPlayTime < now) nextPlayTime = now;
+      src.start(nextPlayTime);
+      nextPlayTime += buf.duration;
+    }
          window.iniciarChamada = async function () {
       if (!sessaoAtual) return;
       const cfg = PAISES[paisAtual];
