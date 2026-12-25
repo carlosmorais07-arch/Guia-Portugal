@@ -471,8 +471,6 @@
 
         btnStart.classList.add("hidden"); btnCam.classList.remove("hidden"); btnCC.classList.remove("hidden"); btnStop.classList.remove("hidden");
         status.innerText = cfg.nome + " • Live";
-        document.getElementById("lukasCapa").classList.add("hidden");
-
       } catch (err) {
         status.innerText = "Error: " + err.message; btnStart.disabled = false; await window.terminarChamada(true);
       }
