@@ -185,7 +185,7 @@
 
     window.mudarPais = async function (codigo) {
       const novoPais = PAISES[codigo] ? codigo : "PT";
-      if (simliClient || geminiWs || inicioChamadaTs) {
+        if (simliClient || geminiWs) {
         await window.terminarChamada(true);
         window.location.href = window.location.pathname + "?pais=" + novoPais;
         return;
