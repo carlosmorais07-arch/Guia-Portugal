@@ -106,7 +106,7 @@
           <button id="btnCC" class="btn-cc hidden" onclick="alternarLegendas()">💬 Legendas</button>
           <button id="btnStop" class="btn-hangup hidden" onclick="terminarChamada()">Terminar</button>
         </div>
-               <a id="btnRecarregar" href="#planos" class="btn-buy hidden" onclick="alert('Em breve: pagamento MB WAY / Cartão!')">Carregar +20 Minutos (9,99 €)</a>
+      <button id="btnRecarregar" type="button" class="btn-buy hidden" onclick="comprarMinutos()">Carregar +20 Minutos (9,99 €)</button>
       </div>
     </div>
 
@@ -287,6 +287,33 @@
     };
 
     window.terminarSessao = async function () { await window.terminarChamada(true); await sb.auth.signOut(); };
+    window.terminarSessao = async function () { await window.terminarChamada(true); await sb.auth.signOut(); };
+
+    window.comprarMinutos = async function () {
+      if (!sessaoAtual) return;
+      const btn = document.getElementById("btnRecarregar");
+      if (btn) { btn.disabled = true; btn.innerText = "A abrir pagamento..."; }
+      try {
+        const res = await fetch("/api/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: sessaoAtual.user.id,
+            email: sessaoAtual.user.email,
+            pais: paisAtual
+          })
+        });
+        const dados = await res.json();
+        if (!res.ok) throw new Error(dados.error || "Erro ao iniciar pagamento");
+        window.location.href = dados.url;
+      } catch (err) {
+        alert("Erro: " + err.message);
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "+20 Min (" + PAISES[paisAtual].moeda + ")";
+        }
+      }
+    };
 
     function arrayBufferToBase64(buffer) {
       let binary = "", bytes = new Uint8Array(buffer);
