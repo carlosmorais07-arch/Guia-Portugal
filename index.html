@@ -444,16 +444,20 @@
               if (legendasAtivas && textoVisivel) { capBox.classList.remove("hidden"); capBox.scrollTop = capBox.scrollHeight; }
             }, 350);
           }
-          const parts = sc.modelTurn && sc.modelTurn.parts;
-          if (parts && simliClient) {
-            for (let i = 0; i < parts.length; i++) {
-              if (parts[i].inlineData && parts[i].inlineData.data) {
-                const pcm16 = downsample24to16(base64ToInt16Array(parts[i].inlineData.data));
-                simliClient.sendAudioData(new Uint8Array(pcm16.buffer));
-              }
-            }
-          }
-        };
+                const parts = sc.modelTurn && sc.modelTurn.parts;
+       if (parts) {
+         for (let i = 0; i < parts.length; i++) {
+           if (parts[i].inlineData && parts[i].inlineData.data) {
+             const rawInt16 = base64ToInt16Array(parts[i].inlineData.data);
+             if (simliClient && !usarAudioDireto) {
+               const pcm16 = downsample24to16(rawInt16);
+               simliClient.sendAudioData(new Uint8Array(pcm16.buffer));
+             } else {
+               tocarAudioReserva24k(rawInt16);
+             }
+           }
+         }
+       }
 
         geminiWs.onclose = function (ev) { if (ev.code !== 1000) status.innerText = "Error (" + ev.code + "): " + (ev.reason || ""); };
 
