@@ -377,7 +377,7 @@
         const dados = await res.json();
         if (!res.ok) throw new Error(dados.error || "Error");
 
-        let simliPronto = false;
+                let simliPronto = false;
         const vidEl = document.getElementById("simli-video"),
               audEl = document.getElementById("simli-audio");
 
@@ -392,12 +392,13 @@
         vidEl.onplaying = esconderCapa;
 
         try {
-        const simliCdnUrl = "https://" + "cdn." + "jsdelivr.net/npm/simli-client@3.2.0/+esm";
-
-         const mod = await import(simliCdnUrl);
+          console.log("Token Simli recebido:", dados.simli_token ? "OK" : "VAZIO");
+          const simliCdnUrl = "https://" + "cdn." + "jsdelivr.net/npm/simli-client@3.2.0/+esm";
+          const mod = await import(simliCdnUrl);
           simliClient = new mod.SimliClient(dados.simli_token, vidEl, audEl, null);
 
           simliClient.on("connected", () => {
+            console.log("Simli conectado!");
             simliPronto = true;
             esconderCapa();
           });
@@ -405,14 +406,17 @@
             simliPronto = false;
             simliClient = null;
           });
-          simliClient.on("failed", () => {
+          simliClient.on("failed", (err) => {
+            console.error("Simli falhou:", err);
             simliPronto = false;
             simliClient = null;
           });
 
-          await simliClient.start();
-          simliPronto = true;
-          esconderCapa();
+          simliClient.start().catch((e) => {
+            console.error("Erro no start Simli:", e);
+            simliPronto = false;
+            simliClient = null;
+          });
         } catch (simliErr) {
           console.warn("Aviso Simli:", simliErr);
           simliClient = null;
