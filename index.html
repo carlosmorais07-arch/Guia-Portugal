@@ -178,16 +178,16 @@
       };
     });
 
-    const host = window.location.hostname.toLowerCase();
-    const paisSalvo = localStorage.getItem("ptassist_pais");
-    let paisAtual = (paisSalvo && PAISES[paisSalvo]) ? paisSalvo : (Object.keys(PAISES).find((c) => host.includes(c.toLowerCase() + "assist")) || "PT");
+       const host = window.location.hostname.toLowerCase();
+    const urlParams = new URLSearchParams(window.location.search);
+    const paisUrl = urlParams.get("pais");
+    let paisAtual = (paisUrl && PAISES[paisUrl]) ? paisUrl : (Object.keys(PAISES).find((c) => host.includes(c.toLowerCase() + "assist")) || "PT");
 
     window.mudarPais = async function (codigo) {
       const novoPais = PAISES[codigo] ? codigo : "PT";
-      localStorage.setItem("ptassist_pais", novoPais);
       if (simliClient || geminiWs || inicioChamadaTs) {
         await window.terminarChamada(true);
-        window.location.reload();
+        window.location.href = window.location.pathname + "?pais=" + novoPais;
         return;
       }
       paisAtual = novoPais;
