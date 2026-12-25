@@ -484,8 +484,17 @@
       const btnStart = document.getElementById("btnStart"), btnStop = document.getElementById("btnStop"), btnCam = document.getElementById("btnCam"), btnCC = document.getElementById("btnCC");
       btnStop.classList.add("hidden"); btnCam.classList.add("hidden"); btnCC.classList.add("hidden");
       btnStart.classList.remove("hidden"); btnStart.disabled = false; atualizarUIConta();
+      if (!manterErro) {
+        const ui = UI_LANG[PAISES[paisAtual].uiKey] || UI_LANG.en;
+        document.getElementById("status-text").innerText = ui.pronto;
+      }
       gerarCartaoResumo();
     };
+
+    window.addEventListener("beforeunload", function () {
+      if (simliClient) { try { simliClient.close(); } catch (e) {} simliClient = null; }
+      if (geminiWs) { try { geminiWs.close(); } catch (e) {} geminiWs = null; }
+    });
   </script>
 </body>
 </html>
