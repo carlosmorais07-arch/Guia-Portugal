@@ -213,32 +213,6 @@
       const btnRec = document.getElementById("btnRecarregar");
       if (btnRec) btnRec.innerText = "+20 Min (" + cfg.moeda + ")";
     };
-
-      if (simliClient || geminiWs) await window.terminarChamada(true);
-
-      paisAtual = PAISES[codigo] ? codigo : "PT";
-      const cfg = PAISES[paisAtual], ui = UI_LANG[cfg.uiKey] || UI_LANG.en;
-      document.getElementById("paisSelect").value = paisAtual;
-      document.getElementById("logoBadge").innerText = cfg.sigla;
-      document.getElementById("appTitle").innerText = cfg.nome;
-      document.title = cfg.nome + " — " + ui.sub;
-      document.querySelector(".brand-text p").innerText = ui.sub;
-      document.getElementById("btnLogout").innerText = ui.sair;
-      document.getElementById("authTitle").innerText = ui.entrar + cfg.nome;
-      document.querySelector("#authSection p").innerText = ui.desc;
-      document.querySelector("#authSection .btn-primary").innerText = ui.btnLogin;
-      document.querySelector("#authSection .btn-secondary").innerText = ui.btnReg;
-      document.getElementById("btnStart").innerText = ui.ligar;
-      document.getElementById("btnCam").innerText = ui.doc;
-            document.getElementById("btnCC").innerText = ui.leg;
-      document.getElementById("btnStop").innerText = ui.fim;
-      document.getElementById("status-text").innerText = ui.pronto;
-      document.querySelector("#resumoSection h3").innerText = ui.resumo;
-      document.querySelector("#resumoSection p").innerText = ui.portais;
-      document.querySelector("#resumoSection .btn-primary").innerText = ui.copiar;
-      const btnRec = document.getElementById("btnRecarregar");
-      if (btnRec) btnRec.innerText = "+20 Min (" + cfg.moeda + ")";
-    };
      let sessaoAtual = null, saldoSegundos = 0, simliClient = null, geminiWs = null, localStream = null, audioContext = null, processor = null;
     window.mudarPais(paisAtual);
     
