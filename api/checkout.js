@@ -27,6 +27,7 @@ export default async function handler(req, res) {
 
    const stripeUrl = "https://" + "api." + "https://stripe.com";
 const stripeRes = await fetch(stripeUrl, {
+const stripeRes = await fetch(stripeUrl, {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + STRIPE_SECRET_KEY,
