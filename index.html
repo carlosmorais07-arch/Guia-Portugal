@@ -64,16 +64,18 @@
       <div class="brand-text"><h1 id="appTitle">PT Assist</h1><p>Lukas • Consultor Autónomo</p></div>
     </div>
     <div class="header-actions">
-                     <select id="paisSelect" class="btn-small" onchange="mudarPais(this.value)" aria-label="Country">
-     <option value="PT">🇵🇹 PT</option><option value="ES">🇪🇸 ES</option><option value="FR">🇫🇷 FR</option><option value="IT">🇮🇹 IT</option>
-     <option value="DE">🇩🇪 DE</option><option value="UK">🇬🇧 UK</option><option value="AT">🇦🇹 AT</option><option value="BE">🇧🇪 BE</option>
-     <option value="BG">🇧🇬 BG</option><option value="HR">🇭🇷 HR</option><option value="CY">🇨🇾 CY</option><option value="CZ">🇨🇿 CZ</option>
-     <option value="DK">🇩🇰 DK</option><option value="EE">🇪🇪 EE</option><option value="FI">🇫🇮 FI</option><option value="GR">🇬🇷 GR</option>
-     <option value="HU">🇭🇺 HU</option><option value="IE">🇮🇪 IE</option><option value="LV">🇱🇻 LV</option><option value="LT">🇱🇹 LT</option>
-     <option value="LU">🇱🇺 LU</option><option value="MT">🇲🇹 MT</option><option value="NL">🇳🇱 NL</option><option value="PL">🇵🇱 PL</option>
-     <option value="RO">🇷🇴 RO</option><option value="SK">🇸🇰 SK</option><option value="SI">🇸🇮 SI</option><option value="SE">🇸🇪 SE</option>
-   </select>
-
+                    <div style="position: relative; display: inline-flex; align-items: center;">
+  <select id="paisSelect" class="btn-small" onchange="mudarPais(this.value)" aria-label="Country" style="-webkit-appearance: none !important; appearance: none !important; background-image: none !important; padding-right: 22px !important;">
+    <option value="PT">🇵🇹 PT</option><option value="ES">🇪🇸 ES</option><option value="FR">🇫🇷 FR</option><option value="IT">🇮🇹 IT</option>
+    <option value="DE">🇩🇪 DE</option><option value="UK">🇬🇧 UK</option><option value="AT">🇦🇹 AT</option><option value="BE">🇧🇪 BE</option>
+    <option value="BG">🇧🇬 BG</option><option value="HR">🇭🇷 HR</option><option value="CY">🇨🇾 CY</option><option value="CZ">🇨🇿 CZ</option>
+    <option value="DK">🇩🇰 DK</option><option value="EE">🇪🇪 EE</option><option value="FI">🇫🇮 FI</option><option value="GR">🇬🇷 GR</option>
+    <option value="HU">🇭🇺 HU</option><option value="IE">🇮🇪 IE</option><option value="LV">🇱🇻 LV</option><option value="LT">🇱🇹 LT</option>
+    <option value="LU">🇱🇺 LU</option><option value="MT">🇲🇹 MT</option><option value="NL">🇳🇱 NL</option><option value="PL">🇵🇱 PL</option>
+    <option value="RO">🇷🇴 RO</option><option value="SK">🇸🇰 SK</option><option value="SI">🇸🇮 SI</option><option value="SE">🇸🇪 SE</option>
+  </select>
+  <span style="position: absolute; right: 7px; color: #ffffff; font-size: 9px; pointer-events: none;">▼</span>
+</div>
 
 
      <button id="saldoBadge" type="button" class="saldo-badge hidden" onclick="pedirRecargaTopo()" title="Carregar +20 Minutos" style="border:none; cursor:pointer;">00:00</button
