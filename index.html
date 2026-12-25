@@ -481,7 +481,9 @@
 
          window.terminarChamada = async function (manterErro) {
            document.getElementById("lukasCapa").classList.remove("hidden");
-              nextPlayTime = 0;
+           nextPlayTime = 0;
+           legendasAtivas = false;
+           document.getElementById("btnCC").classList.remove("ativo");
 
       const vidEl = document.getElementById("simli-video"), audEl = document.getElementById("simli-audio");
       if (vidEl) { vidEl.pause(); vidEl.srcObject = null; }
