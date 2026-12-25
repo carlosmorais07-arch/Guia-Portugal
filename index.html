@@ -497,10 +497,9 @@
         geminiWs.onclose = function (ev) { if (ev.code !== 1000) status.innerText = "Error (" + ev.code + "): " + (ev.reason || ""); };
 
         inicioChamadaTs = Date.now();
-        const timerEl = document.getElementById("timerChamada"); timerEl.classList.remove("hidden");
-        intervaloContador = setInterval(function () {
+                intervaloContador = setInterval(function () {
           const restante = Math.max(0, saldoSegundos - Math.floor((Date.now() - inicioChamadaTs) / 1000));
-          timerEl.innerText = formatarTempo(restante); document.getElementById("saldoBadge").innerText = formatarTempo(restante);
+          document.getElementById("saldoBadge").innerText = formatarTempo(restante);
           if (restante <= 0) window.terminarChamada();
         }, 1000);
 
@@ -525,7 +524,6 @@
       if (textoLegendaAtual.trim()) { historicoConversa.push("Lukas: " + textoLegendaAtual.trim()); textoLegendaAtual = ""; }
       document.getElementById("liveCaptions").classList.add("hidden");
       if (intervaloContador) { clearInterval(intervaloContador); intervaloContador = null; }
-      document.getElementById("timerChamada").classList.add("hidden");
 
       const oldWs = geminiWs; geminiWs = null;
       const oldSimli = simliClient; simliClient = null;
