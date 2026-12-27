@@ -461,8 +461,12 @@
             for (let i = 0; i < input.length; i++) { const s = Math.max(-1, Math.min(1, input[i])); pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF; }
             geminiWs.send(JSON.stringify({ realtimeInput: { mediaChunks: [{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcm16.buffer) }] } }));
           };
-          source.connect(processor); processor.connect(audioContext.destination);
-        };
+           const silentGain = audioContext.createGain();
+           silentGain.gain.value = 0;
+           source.connect(processor);
+           processor.connect(silentGain);
+           silentGain.connect(audioContext.destination);
+            };
 
         geminiWs.onmessage = async function (event) {
           const rawText = event.data instanceof Blob ? await event.data.text() : event.data;
