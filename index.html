@@ -445,7 +445,7 @@
             setup: {
               model: "models/gemini-2.5-flash-native-audio-preview-12-2025",
               generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Puck" } } } },
-              realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_HIGH", endOfSpeechSensitivity: "END_SENSITIVITY_HIGH" } },
+              realtimeInputConfig: { automaticActivityDetection: { startOfSpeechSensitivity: "START_SENSITIVITY_HIGH", endOfSpeechSensitivity: "END_SENSITIVITY_HIGH", silenceDurationMs: 300 } },
               tools: [{ googleSearch: {} }],
               outputAudioTranscription: {},
               systemInstruction: { parts: [{ text: instrucao }] }
